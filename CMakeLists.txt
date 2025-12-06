@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.17)
+project(inferx
+    VERSION 0.0.1
+    LANGUAGES C CXX CUDA)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+set(CMAKE_POSITION_INDEPENDENT_CODE True)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_FLAGS "-pipe -Wall -Wextra")
+set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
+
+set(proj_COMMON_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_BINARY_DIR}")
+
+find_package(CUDAToolkit REQUIRED)
+find_package(Protobuf REQUIRED)
+find_package(Boost REQUIRED CONFIG)
+
+add_subdirectory(3rdparty)
+
+file(GLOB_RECURSE INFERX_SRCS
+    inferx/*.cc
+    inferx/*.cu
+    inferx/*.proto
+)
+add_library(inferx SHARED
+    ${INFERX_SRCS}
+)
+target_include_directories(inferx PUBLIC
+    ${proj_COMMON_INCLUDE_DIRS}
+)
+target_link_libraries(inferx PUBLIC
+    CUDA::cudart CUDA::cuda_driver
+    protobuf::libprotobuf
+    Boost::boost
+)
+protobuf_generate(TARGET inferx)
