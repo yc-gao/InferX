@@ -36,5 +36,6 @@ target_link_libraries(inferx PUBLIC
     CUDA::cudart CUDA::cuda_driver
     protobuf::libprotobuf
     Boost::boost
+    absl::str_format
 )
 protobuf_generate(TARGET inferx)
