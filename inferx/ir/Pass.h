@@ -10,6 +10,19 @@ namespace ir {
 
 class GraphPass {
  public:
+  void ReplaceWith(Operation* old_op, Operation* new_op) {
+    for (Value* output : old_op->GetOutputs()) {
+      output->SetOwner(new_op);
+    }
+    new_op->SetOutputs(old_op->GetOutputs());
+    old_op->ClearOutputs();
+
+    for (Value* input : old_op->GetInputs()) {
+      input->ReplaceUser(old_op, new_op);
+    }
+    new_op->SetInputs(old_op->GetInputs());
+    old_op->ClearInputs();
+  }
   void ReplaceAllUseWith(Value* old_val, Value* new_val) {
     new_val->SetUsers(old_val->GetUsers());
     for (Operation* op : old_val->GetUsers()) {

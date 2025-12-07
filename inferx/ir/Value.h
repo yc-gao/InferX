@@ -37,6 +37,10 @@ class Value {
     users_.insert(users.begin(), users.end());
   }
   void DelUser(Operation *user) { users_.erase(user); }
+  void ReplaceUser(Operation *old_user, Operation *new_user) {
+    DelUser(old_user);
+    AddUser(new_user);
+  }
   void ClearUsers() { users_.clear(); }
 
   auto GetUserCount() const { return users_.size(); }
