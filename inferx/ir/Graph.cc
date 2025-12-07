@@ -7,6 +7,8 @@
 
 #include "absl/strings/str_format.h"
 
+#include "inferx/utils/algorithm.h"
+
 namespace inferx {
 namespace ir {
 
@@ -48,21 +50,21 @@ void Graph::EliminateDeadNode() {
   }
 
   // 3. remove dead nodes
-  val_storage_.erase(std::remove_if(val_storage_.begin(), val_storage_.end(),
-                                    [&](auto &item) {
-                                      return !active_vals.count(item.get());
-                                    }),
-                     val_storage_.end());
-
-  auto iter =
-      std::remove_if(op_storage_.begin(), op_storage_.end(),
-                     [&](auto &item) { return !active_ops.count(item.get()); });
+  auto iter = inferx::utils::remove_if(
+      op_storage_.begin(), op_storage_.end(),
+      [&](auto &item) { return !active_ops.count(item.get()); });
   for (auto first = iter; first != op_storage_.end(); ++first) {
     for (Value *val : (*first)->GetInputs()) {
       val->DelUser((*first).get());
     }
   }
   op_storage_.erase(iter, op_storage_.end());
+
+  val_storage_.erase(std::remove_if(val_storage_.begin(), val_storage_.end(),
+                                    [&](auto &item) {
+                                      return !active_vals.count(item.get());
+                                    }),
+                     val_storage_.end());
 }
 void Graph::TopoSort() {
   // 1. sort ops
