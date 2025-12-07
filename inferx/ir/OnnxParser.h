@@ -1,3 +1,5 @@
+#pragma once
+
 #include <fstream>
 
 #include <boost/range/adaptor/transformed.hpp>

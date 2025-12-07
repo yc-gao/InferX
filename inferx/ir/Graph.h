@@ -1,3 +1,5 @@
+#pragma once
+
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -15,7 +17,7 @@ namespace ir {
 
 class Graph {
  public:
-  Graph(std::string name) : name_(std::move(name)) {}
+  Graph() = default;
 
   std::string GetName() const { return name_; }
   void SetName(std::string name) { name_ = std::move(name); }

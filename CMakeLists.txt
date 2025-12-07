@@ -39,3 +39,5 @@ target_link_libraries(inferx PUBLIC
     absl::str_format
 )
 protobuf_generate(TARGET inferx)
+
+add_subdirectory(tools)

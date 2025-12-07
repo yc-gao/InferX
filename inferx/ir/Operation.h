@@ -1,3 +1,5 @@
+#pragma once
+
 #include <algorithm>
 #include <any>
 #include <string>
@@ -9,7 +11,7 @@ namespace ir {
 
 class Value;
 class Operation {
-public:
+ public:
   virtual ~Operation() = default;
 
   Operation(std::string name, std::string type)
@@ -26,10 +28,12 @@ public:
     attrs_ = std::move(attrs);
   }
 
-  template <typename T> T GetAttr(const std::string &key) {
+  template <typename T>
+  T GetAttr(const std::string &key) {
     return std::any_cast<T>(attrs_.at(key));
   }
-  template <typename T> void SetAttr(std::string key, T &&val) {
+  template <typename T>
+  void SetAttr(std::string key, T &&val) {
     attrs_[std::move(key)] = std::forward<T>(val);
   }
 
@@ -55,7 +59,7 @@ public:
   void ClearOutputs() { outputs_.clear(); }
   auto GetOutputCount() const { return outputs_.size(); }
 
-private:
+ private:
   std::string name_;
   std::string type_;
   std::unordered_map<std::string, std::any> attrs_;
@@ -64,5 +68,5 @@ private:
   std::vector<Value *> outputs_;
 };
 
-} // namespace ir
-} // namespace inferx
+}  // namespace ir
+}  // namespace inferx

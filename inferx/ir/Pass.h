@@ -5,9 +5,9 @@ namespace ir {
 
 class Graph;
 class GraphPass {
-public:
+ public:
   virtual void RunOnGraph(Graph *) = 0;
 };
 
-} // namespace ir
-} // namespace inferx
+}  // namespace ir
+}  // namespace inferx
