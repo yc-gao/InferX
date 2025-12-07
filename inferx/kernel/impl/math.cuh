@@ -5,6 +5,13 @@
 namespace inferx {
 namespace kernel {
 
+struct Identity {
+  template <typename T>
+  __forceinline__ __device__ T operator()(const T& val) {
+    return val;
+  }
+};
+
 struct Relu {
   __forceinline__ __device__ float operator()(const float& val) {
     return val > 0 ? val : 0;
@@ -26,6 +33,20 @@ struct Abs {
   }
   __forceinline__ __device__ __half2 operator()(const __half2& val) {
     return __habs2(val);
+  }
+};
+
+template <typename...>
+struct Seq;
+
+template <>
+struct Seq<> : public Identity {};
+
+template <typename T, typename... Args>
+struct Seq<T, Args...> {
+  template <typename U>
+  __forceinline__ __device__ U operator()(const U& val) {
+    return T()(Seq<Args...>()(val));
   }
 };
 

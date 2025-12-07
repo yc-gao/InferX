@@ -1,7 +1,8 @@
 #include <cuda_fp16.h>
 #include <nvbench/nvbench.cuh>
 
-#include "inferx/kernel/impl/ReluDispatcher.cuh"
+#include "inferx/kernel/impl/UnaryDispatcher.cuh"
+#include "inferx/kernel/impl/math.cuh"
 #include "inferx/utils/device_vector.h"
 
 template <typename T>
@@ -14,8 +15,8 @@ void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_reads<T>(elem_size);
   state.add_global_memory_writes<T>(elem_size);
   state.exec([&](nvbench::launch& launch) {
-    inferx::kernel::ReluDispatcher<T>()(vec_s.data(), vec_d.data(), elem_size,
-                                        launch.get_stream());
+    inferx::kernel::UnaryDispatcher<T, inferx::kernel::Relu>()(
+        vec_s.data(), vec_d.data(), elem_size, launch.get_stream());
   });
 }
 NVBENCH_BENCH_TYPES(relu_bench,

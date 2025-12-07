@@ -5,7 +5,8 @@
 #include "inferx/kernel/KernelExecContext.h"
 #include "inferx/kernel/KernelOperation.h"
 #include "inferx/kernel/KernelRegistry.h"
-#include "inferx/kernel/impl/ReluDispatcher.cuh"
+#include "inferx/kernel/impl/UnaryDispatcher.cuh"
+#include "inferx/kernel/impl/math.cuh"
 
 namespace inferx {
 namespace kernel {
@@ -21,11 +22,11 @@ class ReluKernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      ReluDispatcher<float>()(x->GetBuf<float>(), y->GetBuf<float>(),
-                              y->GetSize(), ctx.stream);
+      UnaryDispatcher<float, Relu>()(x->GetBuf<float>(), y->GetBuf<float>(),
+                                     y->GetSize(), ctx.stream);
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      ReluDispatcher<__half>()(x->GetBuf<__half>(), y->GetBuf<__half>(),
-                               y->GetSize(), ctx.stream);
+      UnaryDispatcher<__half, Relu>()(x->GetBuf<__half>(), y->GetBuf<__half>(),
+                                      y->GetSize(), ctx.stream);
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "ReluKernel execute failed, unsupported dtype %d",
