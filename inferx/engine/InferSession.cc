@@ -1,5 +1,7 @@
 #include "inferx/engine/InferSession.h"
 
+#include <chrono>
+#include <cstddef>
 #include <future>
 #include <unordered_map>
 #include <vector>
@@ -125,6 +127,19 @@ std::future<Status> InferSession::ExecuteAsync() {
 }
 
 Status InferSession::ExecuteSync() { return ExecuteAsync().get(); }
+
+StatusOr<std::size_t> InferSession::Profiling(int num) {
+  auto start = std::chrono::steady_clock::now();
+  while (num--) {
+    CUDA_CHECK_RETURN(cudaGraphLaunch(cuda_exec_.get(), cuda_stream_.get()),
+                      "InferSession profiling failed");
+  }
+  CUDA_CHECK_RETURN(cudaStreamSynchronize(cuda_stream_.get()),
+                    "InferSession profiling failed");
+  auto end = std::chrono::steady_clock::now();
+  return std::chrono::duration_cast<std::chrono::nanoseconds>(end - start)
+      .count();
+}
 
 }  // namespace engine
 }  // namespace inferx

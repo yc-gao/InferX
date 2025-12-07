@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <future>
 #include <memory>
@@ -27,6 +28,8 @@ class InferSession {
   Status WarmUp(int n = 1);
   std::future<Status> ExecuteAsync();
   Status ExecuteSync();
+
+  StatusOr<std::size_t> Profiling(int num = 100);
 
  private:
   template <typename T>

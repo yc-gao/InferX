@@ -49,5 +49,10 @@ int main(int argc, char* argv[]) {
 
   alloc.copy_to_cpu(cpu_buf.data(), y->GetBuf<float>(), cpu_buf.size());
   std::cout << absl::StrJoin(cpu_buf, ", ") << std::endl;
+
+  auto status_or_tm = session.Profiling(1000);
+  STATUS_CHECK_THROW(status_or_tm, std::runtime_error);
+  std::cout << "elapsed time " << *status_or_tm << std::endl;
+
   return 0;
 }
