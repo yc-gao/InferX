@@ -36,6 +36,16 @@ class CudaAllocator {
     copy_from_cpu(static_cast<void *>(dst), static_cast<void *>(src),
                   n * sizeof(T));
   }
+  void copy_to_cpu(void *dst, void const *src, std::size_t byte_size) const {
+    if (auto code = cudaMemcpy(dst, src, byte_size, cudaMemcpyDeviceToHost);
+        code != cudaSuccess) {
+      throw std::bad_alloc();
+    }
+  }
+  void copy_to_cpu(T *dst, T const *src, std::size_t n) const {
+    copy_to_cpu(static_cast<void *>(dst), static_cast<void *>(src),
+                n * sizeof(T));
+  }
 };
 
 }  // namespace utils
