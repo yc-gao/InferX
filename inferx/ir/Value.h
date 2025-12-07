@@ -15,7 +15,7 @@ namespace ir {
 
 class Operation;
 class Value {
-public:
+ public:
   Value(std::string name, Operation *owner = nullptr)
       : name_(std::move(name)), owner_(owner) {}
 
@@ -29,7 +29,8 @@ public:
   void SetUsers(std::set<Operation *> users) { users_ = std::move(users); }
 
   void AddUser(Operation *user) { users_.insert(user); }
-  template <typename T> void AddUsers(T &&users) {
+  template <typename T>
+  void AddUsers(T &&users) {
     users_.insert(users.begin(), users.end());
   }
   void DelUser(Operation *user) { users_.erase(user); }
@@ -39,16 +40,18 @@ public:
 
   virtual std::string ToString() const { return name_; }
 
-private:
+ private:
   std::string name_;
   Operation *owner_;
   std::set<Operation *> users_;
 };
 
 class RankedTensorValue : public Value {
-public:
+ public:
   using dim_type = std::int64_t;
   using shape_type = std::vector<dim_type>;
+
+  using Value::Value;
 
   auto GetDtype() const { return dtype_; }
   void SetDtype(DataType dtype) { dtype_ = dtype; }
@@ -62,19 +65,22 @@ public:
   }
   auto GetByteSize() const { return GetSize() * inferx::GetByteSize(dtype_); }
 
-private:
+ private:
   DataType dtype_;
   shape_type shape_;
 };
 
 class BufferedTensorValue : public RankedTensorValue {
-public:
+ public:
   using value_type = void;
   using pointer_type = value_type *;
   using deleter_type = std::function<void(pointer_type)>;
   using smart_pointer = std::unique_ptr<value_type, deleter_type>;
 
-  template <typename T = void> T *GetBuf() {
+  using RankedTensorValue::RankedTensorValue;
+
+  template <typename T = void>
+  T *GetBuf() {
     return reinterpret_cast<T *>(buf_.get());
   }
   void SetBuf(smart_pointer buf) { buf_ = std::move(buf); }
@@ -82,11 +88,14 @@ public:
     SetBuf(smart_pointer(buf, std::move(deleter)));
   }
 
-private:
+ private:
   smart_pointer buf_;
 };
 
-class ConstantTensorValue : public BufferedTensorValue {};
+class ConstantTensorValue : public BufferedTensorValue {
+ public:
+  using BufferedTensorValue::BufferedTensorValue;
+};
 
-} // namespace ir
-} // namespace inferx
+}  // namespace ir
+}  // namespace inferx
