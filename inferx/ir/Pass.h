@@ -23,6 +23,19 @@ class GraphPass {
     new_op->SetInputs(old_op->GetInputs());
     old_op->ClearInputs();
   }
+
+  void ReplaceWith(Value* old_val, Value* new_val) {
+    for (Operation* user : old_val->GetUsers()) {
+      user->ReplaceInput(old_val, new_val);
+    }
+    new_val->SetUsers(old_val->GetUsers());
+
+    if (Operation* owner = old_val->GetOwner()) {
+      owner->ReplaceOutput(old_val, new_val);
+      new_val->SetOwner(owner);
+    }
+  }
+
   void ReplaceAllUseWith(Value* old_val, Value* new_val) {
     new_val->SetUsers(old_val->GetUsers());
     for (Operation* op : old_val->GetUsers()) {
