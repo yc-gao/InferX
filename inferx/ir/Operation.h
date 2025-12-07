@@ -41,6 +41,10 @@ class Operation {
   void SetInputs(std::vector<Value *> inputs) { inputs_ = std::move(inputs); }
 
   void AppendInput(Value *val) { inputs_.push_back(val); }
+  template <typename T = Value>
+  T *GetInput(int pos) {
+    return dynamic_cast<T *>(inputs_[pos]);
+  }
   void ReplaceInput(Value *old_val, Value *new_val) {
     std::replace(inputs_.begin(), inputs_.end(), old_val, new_val);
   }
@@ -53,6 +57,10 @@ class Operation {
   }
 
   void AppendOutput(Value *val) { outputs_.push_back(val); }
+  template <typename T = Value>
+  T *GetOutput(int pos) {
+    return dynamic_cast<T *>(outputs_[pos]);
+  }
   void ReplaceOutput(Value *old_val, Value *new_val) {
     std::replace(outputs_.begin(), outputs_.end(), old_val, new_val);
   }

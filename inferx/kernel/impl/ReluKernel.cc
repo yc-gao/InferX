@@ -1,0 +1,35 @@
+#include "inferx/common/Status.h"
+#include "inferx/common/datatype.h"
+#include "inferx/kernel/KernelExecContext.h"
+#include "inferx/kernel/KernelOperation.h"
+#include "inferx/kernel/KernelRegistry.h"
+#include "inferx/kernel/impl/ReluDispatcher.h"
+
+namespace inferx {
+namespace kernel {
+
+class ReluKernel : public KernelOperation {
+ public:
+  static std::string GetType() { return "Relu"; }
+
+  using KernelOperation::KernelOperation;
+
+  Status Execute(KernelExecContext &ctx) override {
+    ir::BufferedTensorValue *y = GetOutput<ir::BufferedTensorValue>(0);
+    ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
+
+    if (y->GetDtype() == DataType::FLOAT32) {
+      ReluDispatcher<float>()(x->GetBuf<float>(), y->GetBuf<float>(),
+                              y->GetSize(), ctx.stream);
+    } else {
+      return MakeStatus(StatusCode::kUnimplemented,
+                        "ReluKernel execute failed, unsupported dtype %d",
+                        static_cast<int>(y->GetDtype()));
+    }
+    return MakeStatus();
+  }
+};
+DECLARE_KERNEL(ReluKernel)
+
+}  // namespace kernel
+}  // namespace inferx
