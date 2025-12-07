@@ -21,6 +21,7 @@ class Graph {
   void SetName(std::string name) { name_ = std::move(name); }
 
   void AddInput(std::string input) { inputs_.emplace(std::move(input)); }
+  void AddOutput(std::string output) { outputs_.emplace(std::move(output)); }
 
   template <typename T = Value, typename... Args>
   T *CreateValue(const std::string &name, Args &&...args) {
@@ -55,6 +56,13 @@ class Graph {
     return op_storage_ |
            boost::adaptors::transformed([](auto &item) { return item.get(); }) |
            inferx::utils::to_container<std::vector<Operation *>>();
+  }
+
+  void ReplaceAllUseWith(Value *old_val, Value *new_val) {
+    new_val->SetUsers(old_val->GetUsers());
+    for (Operation *op : old_val->GetUsers()) {
+      op->ReplaceInput(old_val, new_val);
+    }
   }
 
   void EliminateDeadNode();
