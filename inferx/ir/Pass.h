@@ -1,12 +1,14 @@
 #pragma once
 
+#include "inferx/common/Status.h"
+
 namespace inferx {
 namespace ir {
 
 class Graph;
 class GraphPass {
  public:
-  virtual void RunOnGraph(Graph *) = 0;
+  virtual Status RunOnGraph(Graph *) = 0;
 };
 
 }  // namespace ir
