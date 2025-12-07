@@ -1,14 +1,22 @@
 #pragma once
 
 #include "inferx/common/Status.h"
+#include "inferx/ir/Graph.h"
+#include "inferx/ir/Operation.h"
+#include "inferx/ir/Value.h"
 
 namespace inferx {
 namespace ir {
 
-class Graph;
 class GraphPass {
  public:
-  virtual Status RunOnGraph(Graph *) = 0;
+  void ReplaceAllUseWith(Value* old_val, Value* new_val) {
+    new_val->SetUsers(old_val->GetUsers());
+    for (Operation* op : old_val->GetUsers()) {
+      op->ReplaceInput(old_val, new_val);
+    }
+  }
+  virtual Status RunOnGraph(Graph*) = 0;
 };
 
 }  // namespace ir

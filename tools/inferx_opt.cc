@@ -7,8 +7,8 @@
 
 int main(int argc, char *argv[]) {
   inferx::ir::Graph graph;
-  STATUS_CHECK_THROW(inferx::ir::OnnxParser::ParseOnnx(&graph, argv[1]),
-                     std::runtime_error);
+  inferx::ir::OnnxParser parser;
+  STATUS_CHECK_THROW(parser.ParseOnnx(&graph, argv[1]), std::runtime_error);
   graph.Print(std::cout);
   return 0;
 }

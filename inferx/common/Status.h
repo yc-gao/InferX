@@ -14,6 +14,7 @@ enum class StatusCode {
   kUnimplemented = 12,
   kInternal = 13,
   kUnallocatedWorkspace,
+  kUnreachable,
 };
 
 class Status {

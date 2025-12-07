@@ -61,13 +61,6 @@ class Graph {
            inferx::utils::to_container<std::vector<Operation *>>();
   }
 
-  void ReplaceAllUseWith(Value *old_val, Value *new_val) {
-    new_val->SetUsers(old_val->GetUsers());
-    for (Operation *op : old_val->GetUsers()) {
-      op->ReplaceInput(old_val, new_val);
-    }
-  }
-
   void EliminateDeadNode();
   void TopoSort();
   void Print(std::ostream &);
