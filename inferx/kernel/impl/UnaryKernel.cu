@@ -20,12 +20,12 @@
       ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);       \
                                                                                \
       if (y->GetDtype() == DataType::FLOAT32) {                                \
-        UnaryDispatcher<float, op_type>()(                                     \
+        UnaryDispatcher<op_type, float, float>()(                              \
             x->GetBuf<float>(), y->GetBuf<float>(), y->GetSize(), ctx.stream); \
       } else if (y->GetDtype() == DataType::FLOAT16) {                         \
-        UnaryDispatcher<__half, op_type>()(x->GetBuf<__half>(),                \
-                                           y->GetBuf<__half>(), y->GetSize(),  \
-                                           ctx.stream);                        \
+        UnaryDispatcher<op_type, __half, __half>()(x->GetBuf<__half>(),        \
+                                                   y->GetBuf<__half>(),        \
+                                                   y->GetSize(), ctx.stream);  \
       } else {                                                                 \
         return MakeStatus(StatusCode::kUnimplemented,                          \
                           "%s execute failed, unsupported dtype %d", #cls,     \

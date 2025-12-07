@@ -36,6 +36,51 @@ struct Abs {
   }
 };
 
+template <typename From, typename To>
+struct Cast {
+  __forceinline__ __device__ To operator()(const From& val) { return (To)val; }
+};
+
+template <>
+struct Cast<__half, float> {
+  __forceinline__ __device__ float operator()(const __half& val) {
+    return (float)val;
+  }
+  __forceinline__ __device__ float2 operator()(const __half2& val) {
+    return __half22float2(val);
+  }
+};
+
+template <>
+struct Cast<float, __half> {
+  __forceinline__ __device__ __half operator()(const float& val) {
+    return (__half)val;
+  }
+  __forceinline__ __device__ __half2 operator()(const float2& val) {
+    return __float22half2_rn(val);
+  }
+};
+
+template <>
+struct Cast<int, __half> {
+  __forceinline__ __device__ __half operator()(const int& val) {
+    return (__half)val;
+  }
+  __forceinline__ __device__ __half2 operator()(const int2& val) {
+    return __half2(val.x, val.y);
+  }
+};
+
+template <>
+struct Cast<__half, int> {
+  __forceinline__ __device__ int operator()(const __half& val) {
+    return (int)val;
+  }
+  __forceinline__ __device__ int2 operator()(const __half2& val) {
+    return make_int2((int)val.x, (int)val.y);
+  }
+};
+
 template <typename...>
 struct Seq;
 
