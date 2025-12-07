@@ -1,3 +1,5 @@
+#pragma once
+
 #include "inferx/common/Status.h"
 #include "inferx/common/datatype.h"
 #include "inferx/ir/Graph.h"

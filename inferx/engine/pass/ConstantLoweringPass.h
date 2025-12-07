@@ -13,7 +13,7 @@ class ConstantLoweringPass : public ir::GraphPass {
  public:
   using Alloc = utils::CudaAllocator<>;
 
-  Status RunOnGraph(ir::Graph* graph) {
+  Status RunOnGraph(ir::Graph* graph) override {
     for (ir::Value* val : graph->GetValues()) {
       if (typeid(*val) != typeid(ir::ConstantTensorValue)) {
         continue;

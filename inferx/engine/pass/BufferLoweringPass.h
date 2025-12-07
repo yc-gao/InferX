@@ -13,7 +13,7 @@ class BufferLoweringPass : public ir::GraphPass {
  public:
   using Alloc = utils::CudaAllocator<>;
 
-  Status RunOnGraph(ir::Graph* graph) {
+  Status RunOnGraph(ir::Graph* graph) override {
     bool flag = false;
     for (ir::Value* val : graph->GetValues()) {
       if (typeid(*val) != typeid(ir::RankedTensorValue)) {
