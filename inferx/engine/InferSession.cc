@@ -46,7 +46,7 @@ InferSession::InferSession(ir::Graph graph) : graph_(std::move(graph)) {
 }
 
 Status InferSession::BuildGraph() {
-  kernel::KernelExecContext ctx = {.stream = 0};
+  kernel::KernelExecContext ctx = {.stream = cuda_stream_.get()};
 
   cudaGraph_t cuda_graph;
   CUDA_CHECK_RETURN(cudaGraphCreate(&cuda_graph, 0),

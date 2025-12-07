@@ -26,10 +26,11 @@ int main(int argc, char *argv[]) {
   STATUS_CHECK_THROW(
       inferx::kernel::KernelRegistry::Instance().RunOnGraph(&graph),
       std::runtime_error);
+  // graph.Print(std::cout);
 
   inferx::engine::InferSession session(std::move(graph));
-  session.BuildGraph();
-  session.WarmUp(10);
-  session.ExecuteSync();
+  STATUS_CHECK_THROW(session.BuildGraph(), std::runtime_error);
+  STATUS_CHECK_THROW(session.WarmUp(10), std::runtime_error);
+  STATUS_CHECK_THROW(session.ExecuteSync(), std::runtime_error);
   return 0;
 }
