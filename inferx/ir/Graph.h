@@ -20,6 +20,12 @@ class Graph {
  public:
   Graph() = default;
 
+  Graph(const Graph &) = delete;
+  Graph &operator=(const Graph &) = delete;
+
+  Graph(Graph &&) = default;
+  Graph &operator=(Graph &&) = default;
+
   std::string GetName() const { return name_; }
   void SetName(std::string name) { name_ = std::move(name); }
 

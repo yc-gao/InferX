@@ -1,0 +1,35 @@
+#pragma once
+
+#include <functional>
+#include <memory>
+#include <type_traits>
+
+#include <cuda_runtime.h>
+
+#include "inferx/common/Status.h"
+#include "inferx/ir/Graph.h"
+
+namespace inferx {
+namespace engine {
+
+class InferSession {
+ public:
+  InferSession(ir::Graph);
+
+  Status BuildGraph();
+  Status WarmUp(int n = 1);
+  Status ExecuteSync();
+
+ private:
+  template <typename T>
+  using smart_ptr = std::unique_ptr<typename std::remove_pointer<T>::type,
+                                    std::function<void(T)>>;
+
+  ir::Graph graph_;
+
+  smart_ptr<cudaStream_t> cuda_stream_;
+  smart_ptr<cudaGraphExec_t> cuda_exec_;
+};
+
+}  // namespace engine
+}  // namespace inferx

@@ -37,6 +37,7 @@ target_link_libraries(inferx PUBLIC
     protobuf::libprotobuf
     Boost::boost
     absl::str_format
+    GSL
 )
 protobuf_generate(TARGET inferx)
 

@@ -1,2 +1,4 @@
 include(absl.cmake)
 include(nvbench.cmake)
+include(gsl.cmake)
+
