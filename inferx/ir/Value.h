@@ -8,6 +8,9 @@
 #include <string>
 #include <vector>
 
+#include "absl/strings/str_format.h"
+#include "absl/strings/str_join.h"
+
 #include "inferx/common/datatype.h"
 
 namespace inferx {
@@ -64,6 +67,11 @@ class RankedTensorValue : public Value {
                        std::multiplies<dim_type>());
   }
   auto GetByteSize() const { return GetSize() * inferx::GetByteSize(dtype_); }
+
+  std::string ToString() const override {
+    return absl::StrFormat("%s %sx%s", GetName(), absl::StrJoin(shape_, "x"),
+                           inferx::ToString(dtype_));
+  }
 
  private:
   DataType dtype_;
