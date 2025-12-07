@@ -4,14 +4,14 @@
 #include "inferx/ir/Graph.h"
 #include "inferx/ir/Pass.h"
 #include "inferx/ir/Value.h"
+#include "inferx/utils/CudaAllocator.h"
 
 namespace inferx {
 namespace engine {
 
-template <typename Alloc>
-class BufferLowerPass : public ir::GraphPass {
+class BufferLoweringPass : public ir::GraphPass {
  public:
-  BufferLowerPass(Alloc alloc) : alloc_(std::move(alloc)) {}
+  using Alloc = utils::CudaAllocator<>;
 
   Status RunOnGraph(ir::Graph* graph) {
     bool flag = false;

@@ -8,7 +8,7 @@
 namespace inferx {
 namespace utils {
 
-template <typename T>
+template <typename T = char>
 class CudaAllocator {
  public:
   using value_type = T;
@@ -25,6 +25,16 @@ class CudaAllocator {
     if (cudaSuccess != cudaFree(p)) {
       throw std::bad_alloc();
     }
+  }
+  void copy_from_cpu(void *dst, void const *src, std::size_t byte_size) const {
+    if (auto code = cudaMemcpy(dst, src, byte_size, cudaMemcpyHostToDevice);
+        code != cudaSuccess) {
+      throw std::bad_alloc();
+    }
+  }
+  void copy_from_cpu(T *dst, T const *src, std::size_t n) const {
+    copy_from_cpu(static_cast<void *>(dst), static_cast<void *>(src),
+                  n * sizeof(T));
   }
 };
 
