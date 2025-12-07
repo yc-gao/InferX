@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <future>
 #include <memory>
 #include <type_traits>
 
@@ -18,6 +19,7 @@ class InferSession {
 
   Status BuildGraph();
   Status WarmUp(int n = 1);
+  std::future<Status> ExecuteAsync();
   Status ExecuteSync();
 
  private:

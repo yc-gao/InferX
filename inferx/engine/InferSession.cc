@@ -1,5 +1,6 @@
 #include "inferx/engine/InferSession.h"
 
+#include <future>
 #include <unordered_map>
 #include <vector>
 
@@ -93,6 +94,7 @@ Status InferSession::BuildGraph() {
   }
   return MakeStatus();
 }
+
 Status InferSession::WarmUp(int n) {
   while (n--) {
     CUDA_CHECK_RETURN(cudaGraphLaunch(cuda_exec_.get(), cuda_stream_.get()),
@@ -102,10 +104,27 @@ Status InferSession::WarmUp(int n) {
                     "InferSession warmup failed");
   return MakeStatus();
 }
-Status InferSession::ExecuteSync() {
-  // TODO: impl
-  return MakeStatus();
+
+std::future<Status> InferSession::ExecuteAsync() {
+  auto launch_status = [this]() {
+    CUDA_CHECK_RETURN(cudaGraphLaunch(cuda_exec_.get(), cuda_stream_.get()),
+                      "InferSession ExecuteAsync failed");
+    return MakeStatus();
+  }();
+  if (!launch_status.Ok()) {
+    std::promise<Status> promise;
+    promise.set_value(launch_status);
+    return promise.get_future();
+  }
+
+  return std::async(std::launch::deferred, [this]() {
+    CUDA_CHECK_RETURN(cudaStreamSynchronize(cuda_stream_.get()),
+                      "InferSession ExecuteAsync failed");
+    return MakeStatus();
+  });
 }
+
+Status InferSession::ExecuteSync() { return ExecuteAsync().get(); }
 
 }  // namespace engine
 }  // namespace inferx
