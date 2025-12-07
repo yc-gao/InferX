@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <functional>
+#include <ostream>
+#include <unordered_map>
+
+#include "absl/strings/str_format.h"
 
 namespace inferx {
 namespace ir {
@@ -87,5 +91,37 @@ void Graph::TopoSort() {
   });
 }
 
-} // namespace ir
-} // namespace inferx
+void Graph::Print(std::ostream &os) {
+  std::unordered_map<void *, int> ptr2id;
+  for (void *ptr : GetValues()) {
+    ptr2id[ptr] = ptr2id.size();
+  }
+  for (void *ptr : GetOps()) {
+    ptr2id[ptr] = ptr2id.size();
+  }
+
+  os << "digraph {\n";
+  for (ir::Value *val : GetValues()) {
+    os << absl::StrFormat("%d [label=\"%s\", shape=\"box\"]", ptr2id.at(val),
+                          val->ToString())
+       << std::endl;
+  }
+
+  for (ir::Operation *op : GetOps()) {
+    os << absl::StrFormat("%d [label=\"%s | %s\"]", ptr2id.at(op),
+                          op->GetName(), op->GetType())
+       << std::endl;
+    for (ir::Value *val : op->GetInputs()) {
+      os << absl::StrFormat("%d -> %d", ptr2id.at(val), ptr2id.at(op))
+         << std::endl;
+    }
+    for (ir::Value *val : op->GetOutputs()) {
+      os << absl::StrFormat("%d -> %d", ptr2id.at(op), ptr2id.at(val))
+         << std::endl;
+    }
+  }
+  os << "}";
+}
+
+}  // namespace ir
+}  // namespace inferx

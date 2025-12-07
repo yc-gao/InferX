@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <ostream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -69,6 +70,7 @@ class Graph {
 
   void EliminateDeadNode();
   void TopoSort();
+  void Print(std::ostream &);
 
  private:
   std::string name_;
