@@ -17,5 +17,17 @@ struct Relu {
   }
 };
 
+struct Abs {
+  __forceinline__ __device__ float operator()(const float& val) {
+    return val > 0 ? val : -val;
+  }
+  __forceinline__ __device__ __half operator()(const __half& val) {
+    return __habs(val);
+  }
+  __forceinline__ __device__ __half2 operator()(const __half2& val) {
+    return __habs2(val);
+  }
+};
+
 }  // namespace kernel
 }  // namespace inferx
