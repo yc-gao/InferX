@@ -41,3 +41,4 @@ target_link_libraries(inferx PUBLIC
 protobuf_generate(TARGET inferx)
 
 add_subdirectory(tools)
+add_subdirectory(benchmark)

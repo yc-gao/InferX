@@ -1,9 +1,11 @@
+#include <cuda_fp16.h>
+
 #include "inferx/common/Status.h"
 #include "inferx/common/datatype.h"
 #include "inferx/kernel/KernelExecContext.h"
 #include "inferx/kernel/KernelOperation.h"
 #include "inferx/kernel/KernelRegistry.h"
-#include "inferx/kernel/impl/ReluDispatcher.h"
+#include "inferx/kernel/impl/ReluDispatcher.cuh"
 
 namespace inferx {
 namespace kernel {
@@ -21,6 +23,9 @@ class ReluKernel : public KernelOperation {
     if (y->GetDtype() == DataType::FLOAT32) {
       ReluDispatcher<float>()(x->GetBuf<float>(), y->GetBuf<float>(),
                               y->GetSize(), ctx.stream);
+    } else if (y->GetDtype() == DataType::FLOAT16) {
+      ReluDispatcher<__half>()(x->GetBuf<__half>(), y->GetBuf<__half>(),
+                               y->GetSize(), ctx.stream);
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "ReluKernel execute failed, unsupported dtype %d",

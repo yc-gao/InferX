@@ -1,0 +1,21 @@
+#include <cuda_fp16.h>
+#include <nvbench/nvbench.cuh>
+
+#include "inferx/kernel/impl/ReluDispatcher.cuh"
+#include "inferx/utils/device_vector.h"
+
+template <typename T>
+void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
+  const auto elem_size = state.get_int64("ElemSize");
+
+  inferx::utils::device_vector<T> vec_s(elem_size);
+  inferx::utils::device_vector<T> vec_d(elem_size);
+
+  state.exec([&](nvbench::launch& launch) {
+    inferx::kernel::ReluDispatcher<T>()(vec_s.data(), vec_d.data(), elem_size,
+                                        launch.get_stream());
+  });
+}
+NVBENCH_BENCH_TYPES(relu_bench,
+                    NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
+    .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
