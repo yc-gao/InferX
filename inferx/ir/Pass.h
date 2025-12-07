@@ -16,7 +16,10 @@ class GraphPass {
       op->ReplaceInput(old_val, new_val);
     }
   }
-  virtual Status RunOnGraph(Graph*) = 0;
+  virtual Status RunOnGraph(Graph*) {
+    return MakeStatus(StatusCode::kUnimplemented,
+                      "GraphPass run failed, unimplemented pass function");
+  }
 };
 
 }  // namespace ir

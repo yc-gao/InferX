@@ -136,11 +136,6 @@ class OnnxParser : public GraphPass {
   }
 
  public:
-  Status RunOnGraph(Graph*) override {
-    return MakeStatus(StatusCode::kUnreachable,
-                      "OnnxParser unreachable function 'RunOnGraph'");
-  }
-
   Status ParseOnnx(Graph* graph, const onnx::ModelProto& model_pb) {
     graph->SetName(model_pb.graph().name());
     for (auto&& vinfo : model_pb.graph().input()) {
