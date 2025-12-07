@@ -1,11 +1,11 @@
 #pragma once
 
-#include <absl/strings/str_format.h>
-
 #include <array>
 #include <cstddef>
 #include <stdexcept>
 #include <string>
+
+#include <absl/strings/str_format.h>
 
 #include "inferx/proto/onnx.pb.h"
 
