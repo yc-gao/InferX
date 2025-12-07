@@ -102,22 +102,18 @@ void Graph::Print(std::ostream &os) {
 
   os << "digraph {\n";
   for (ir::Value *val : GetValues()) {
-    os << absl::StrFormat("%d [label=\"%s\", shape=\"box\"]", ptr2id.at(val),
-                          val->ToString())
-       << std::endl;
+    os << absl::StrFormat("%d [label=\"%s\", shape=\"box\"]\n", ptr2id.at(val),
+                          val->ToString());
   }
 
   for (ir::Operation *op : GetOps()) {
-    os << absl::StrFormat("%d [label=\"%s | %s\"]", ptr2id.at(op),
-                          op->GetName(), op->GetType())
-       << std::endl;
+    os << absl::StrFormat("%d [label=\"%s | %s\"]\n", ptr2id.at(op),
+                          op->GetName(), op->GetType());
     for (ir::Value *val : op->GetInputs()) {
-      os << absl::StrFormat("%d -> %d", ptr2id.at(val), ptr2id.at(op))
-         << std::endl;
+      os << absl::StrFormat("%d -> %d\n", ptr2id.at(val), ptr2id.at(op));
     }
     for (ir::Value *val : op->GetOutputs()) {
-      os << absl::StrFormat("%d -> %d", ptr2id.at(op), ptr2id.at(val))
-         << std::endl;
+      os << absl::StrFormat("%d -> %d\n", ptr2id.at(op), ptr2id.at(val));
     }
   }
   os << "}";
