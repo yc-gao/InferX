@@ -44,7 +44,6 @@ T ConvertDataType(onnx::TensorProto::DataType dtype);
 
 template <>
 inline DataType ConvertDataType<DataType>(onnx::TensorProto::DataType dtype) {
-  // TODO: impl
   switch (dtype) {
     case onnx::TensorProto::DataType::TensorProto_DataType_INT8:
       return DataType::INT8;
