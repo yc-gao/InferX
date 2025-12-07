@@ -1,10 +1,9 @@
+#include <boost/range/adaptor/transformed.hpp>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
-#include <boost/range/adaptor/transformed.hpp>
 
 #include "inferx/ir/Operation.h"
 #include "inferx/ir/Value.h"
@@ -14,11 +13,13 @@ namespace inferx {
 namespace ir {
 
 class Graph {
-public:
+ public:
   Graph(std::string name) : name_(std::move(name)) {}
 
   std::string GetName() const { return name_; }
   void SetName(std::string name) { name_ = std::move(name); }
+
+  void AddInput(std::string input) { inputs_.emplace(std::move(input)); }
 
   template <typename T = Value, typename... Args>
   T *CreateValue(const std::string &name, Args &&...args) {
@@ -27,7 +28,8 @@ public:
     name2val_[name] = val;
     return val;
   }
-  template <typename T = Value> T *GetValue(const std::string &key) {
+  template <typename T = Value>
+  T *GetValue(const std::string &key) {
     return dynamic_cast<T *>(name2val_.at(key));
   }
 
@@ -38,7 +40,8 @@ public:
     name2op_[name] = op;
     return op;
   }
-  template <typename T = Operation> T *GetOp(const std::string &key) {
+  template <typename T = Operation>
+  T *GetOp(const std::string &key) {
     return dynamic_cast<T *>(name2op_.at(key));
   }
 
@@ -56,7 +59,7 @@ public:
   void EliminateDeadNode();
   void TopoSort();
 
-private:
+ private:
   std::string name_;
   std::unordered_set<std::string> inputs_;
   std::unordered_set<std::string> outputs_;
@@ -68,5 +71,5 @@ private:
   std::vector<std::unique_ptr<Value>> val_storage_;
 };
 
-} // namespace ir
-} // namespace inferx
+}  // namespace ir
+}  // namespace inferx
