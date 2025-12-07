@@ -26,9 +26,7 @@ public:
   void SetOwner(Operation *owner) { owner_ = owner; }
 
   auto GetUsers() { return users_; }
-  template <typename T> void SetUsers(T &&users) {
-    users_ = decltype(users_)(users.begin(), users.end());
-  }
+  void SetUsers(std::set<Operation *> users) { users_ = std::move(users); }
 
   void AddUser(Operation *user) { users_.insert(user); }
   template <typename T> void AddUsers(T &&users) {
