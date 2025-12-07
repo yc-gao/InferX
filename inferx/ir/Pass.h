@@ -29,6 +29,7 @@ class GraphPass {
       user->ReplaceInput(old_val, new_val);
     }
     new_val->SetUsers(old_val->GetUsers());
+    old_val->ClearUsers();
 
     if (Operation* owner = old_val->GetOwner()) {
       owner->ReplaceOutput(old_val, new_val);
