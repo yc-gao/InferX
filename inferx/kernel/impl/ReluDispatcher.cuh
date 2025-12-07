@@ -31,7 +31,7 @@ class ReluDispatcher<float> {
   void operator()(float const* x, float* y, std::size_t n,
                   cudaStream_t stream) {
     const auto elem_per_thread = 1;
-    const auto block_size = 256;
+    const auto block_size = 128;
     const auto elem_per_block = elem_per_thread * block_size;
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
@@ -54,7 +54,7 @@ class ReluDispatcher<__half> {
   void operator()(__half const* x, __half* y, std::size_t n,
                   cudaStream_t stream) {
     const auto elem_per_thread = 2;
-    const auto block_size = 256;
+    const auto block_size = 128;
     const auto elem_per_block = elem_per_thread * block_size;
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
