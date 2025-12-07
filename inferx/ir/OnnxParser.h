@@ -123,8 +123,8 @@ class OnnxParser {
   static Status ParseOutput(Graph* graph, const onnx::ValueInfoProto& vinfo) {
     Value* old_val = graph->GetValue(vinfo.name());
 
-    RankedTensorValue* val =
-        graph->CreateValue<RankedTensorValue>(vinfo.name());
+    RankedTensorValue* val = graph->CreateValue<RankedTensorValue>(
+        vinfo.name(), old_val->GetOwner());
     STATUS_CHECK_RETURN(ParseValueInfo(val, vinfo));
     graph->AddOutput(val->GetName());
 
