@@ -3,12 +3,14 @@
 #include <functional>
 #include <future>
 #include <memory>
+#include <string>
 #include <type_traits>
 
 #include <cuda_runtime.h>
 
 #include "inferx/common/Status.h"
 #include "inferx/ir/Graph.h"
+#include "inferx/ir/Value.h"
 
 namespace inferx {
 namespace engine {
@@ -16,6 +18,10 @@ namespace engine {
 class InferSession {
  public:
   InferSession(ir::Graph);
+
+  ir::BufferedTensorValue* GetValue(const std::string& name) {
+    return graph_.GetValue<ir::BufferedTensorValue>(name);
+  }
 
   Status BuildGraph();
   Status WarmUp(int n = 1);
