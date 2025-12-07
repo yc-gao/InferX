@@ -35,7 +35,7 @@ class Graph {
   }
 
   template <typename T = Operation, typename... Args>
-  T *CreateValue(const std::string &name, std::string type, Args &&...args) {
+  T *CreateOp(const std::string &name, std::string type, Args &&...args) {
     T *op = new T(name, std::move(type), std::forward<Args>(args)...);
     op_storage_.emplace_back(op);
     name2op_[name] = op;
