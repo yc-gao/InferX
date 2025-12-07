@@ -134,9 +134,9 @@ class OnnxParser {
     for (const auto& vinfo : model_pb.graph().value_info()) {
       STATUS_CHECK_RETURN(ParseInternalTensor(graph, vinfo));
     }
-    // for (const auto& vinfo : model_pb.graph().output()) {
-    //   STATUS_CHECK_RETURN(ParseOutput(graph, vinfo));
-    // }
+    for (const auto& vinfo : model_pb.graph().output()) {
+      STATUS_CHECK_RETURN(ParseOutput(graph, vinfo));
+    }
     graph->EliminateDeadNode();
     return MakeStatus();
   }
