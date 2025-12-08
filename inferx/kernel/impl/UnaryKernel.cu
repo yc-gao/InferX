@@ -39,8 +39,11 @@
 namespace inferx {
 namespace kernel {
 
-UNARY_KERNEL(ReluKernel, Relu)
 UNARY_KERNEL(AbsKernel, Abs)
+UNARY_KERNEL(NegKernel, Neg)
+UNARY_KERNEL(SqrtKernel, Sqrt)
+
+UNARY_KERNEL(ReluKernel, Relu)
 
 }  // namespace kernel
 }  // namespace inferx
