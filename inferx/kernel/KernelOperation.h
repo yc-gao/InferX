@@ -20,14 +20,14 @@ class KernelOperation : public ir::Operation {
   virtual std::size_t GetWorkspaceSize() const { return 0; }
   void *GetWorkspace() { return workspace_.get(); }
   void SetWorkspace(void *buf, std::function<void(void *)> deleter) {
-    workspace_ =
-        std::unique_ptr<void, std::function<void(void *)>>(buf, deleter);
+    workspace_ = workspace_holder(buf, std::move(deleter));
   };
 
   virtual Status Execute(KernelExecContext &) = 0;
 
  private:
-  std::unique_ptr<void, std::function<void(void *)>> workspace_;
+  using workspace_holder = std::unique_ptr<void, std::function<void(void *)>>;
+  workspace_holder workspace_;
 };
 
 }  // namespace kernel
