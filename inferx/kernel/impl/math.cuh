@@ -12,18 +12,6 @@ struct Identity {
   }
 };
 
-struct Relu {
-  __forceinline__ __device__ float operator()(const float& val) {
-    return val > 0 ? val : 0;
-  }
-  __forceinline__ __device__ __half operator()(const __half& val) {
-    return __hmax_nan(val, CUDART_ZERO_FP16);
-  }
-  __forceinline__ __device__ __half2 operator()(const __half2& val) {
-    return __hmax2_nan(val, __half2(CUDART_ZERO_FP16, CUDART_ZERO_FP16));
-  }
-};
-
 struct Abs {
   __forceinline__ __device__ float operator()(const float& val) {
     return val > 0 ? val : -val;
@@ -33,6 +21,38 @@ struct Abs {
   }
   __forceinline__ __device__ __half2 operator()(const __half2& val) {
     return __habs2(val);
+  }
+};
+struct Neg {
+  __forceinline__ __device__ float operator()(const float& val) { return -val; }
+  __forceinline__ __device__ __half operator()(const __half& val) {
+    return __hneg(val);
+  }
+  __forceinline__ __device__ __half2 operator()(const __half2& val) {
+    return __hneg2(val);
+  }
+};
+struct Sqrt {
+  __forceinline__ __device__ float operator()(const float& val) {
+    return sqrtf(val);
+  }
+  __forceinline__ __device__ __half operator()(const __half& val) {
+    return hsqrt(val);
+  }
+  __forceinline__ __device__ __half2 operator()(const __half2& val) {
+    return h2sqrt(val);
+  }
+};
+
+struct Relu {
+  __forceinline__ __device__ float operator()(const float& val) {
+    return val > 0 ? val : 0;
+  }
+  __forceinline__ __device__ __half operator()(const __half& val) {
+    return __hmax_nan(val, CUDART_ZERO_FP16);
+  }
+  __forceinline__ __device__ __half2 operator()(const __half2& val) {
+    return __hmax2_nan(val, __half2(CUDART_ZERO_FP16, CUDART_ZERO_FP16));
   }
 };
 
