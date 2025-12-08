@@ -8,3 +8,4 @@ macro(add_benchmark name)
 endmacro()
 
 add_benchmark(relu relu.cu)
+add_benchmark(gemm gemm.cu)
