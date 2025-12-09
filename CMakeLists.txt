@@ -3,6 +3,8 @@ project(inferx
     VERSION 0.0.1
     LANGUAGES C CXX CUDA)
 
+set(INFERX_ENABLE_BENCHMARK ON CACHE BOOL "Enable benchmark")
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 set(CMAKE_POSITION_INDEPENDENT_CODE True)
@@ -46,4 +48,7 @@ target_link_libraries(inferx PUBLIC
 protobuf_generate(TARGET inferx)
 
 add_subdirectory(tools)
+
+if(INFERX_ENABLE_BENCHMARK)
 add_subdirectory(benchmark)
+endif()
