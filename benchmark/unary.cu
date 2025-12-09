@@ -6,6 +6,25 @@
 #include "inferx/utils/device_vector.h"
 
 template <typename T>
+void copy_bench(nvbench::state& state, nvbench::type_list<T>) {
+  const auto elem_size = state.get_int64("ElemSize");
+
+  inferx::utils::device_vector<T> vec_s(elem_size);
+  inferx::utils::device_vector<T> vec_d(elem_size);
+
+  state.collect_cupti_metrics();
+  state.add_global_memory_reads<T>(elem_size);
+  state.add_global_memory_writes<T>(elem_size);
+  state.exec([&](nvbench::launch& launch) {
+    cudaMemcpyAsync(vec_d.data(), vec_s.data(), sizeof(T) * elem_size,
+                    cudaMemcpyDeviceToDevice, launch.get_stream());
+  });
+}
+NVBENCH_BENCH_TYPES(copy_bench,
+                    NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
+    .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
+
+template <typename T>
 void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
   const auto elem_size = state.get_int64("ElemSize");
 
