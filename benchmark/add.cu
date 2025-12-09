@@ -6,7 +6,7 @@
 #include "inferx/utils/device_vector.h"
 
 template <typename T>
-void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
+void add_bench(nvbench::state& state, nvbench::type_list<T>) {
   const auto elem_size = state.get_int64("ElemSize");
 
   inferx::utils::device_vector<T> vec_a(elem_size);
@@ -22,6 +22,6 @@ void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
         {elem_size}, vec_c.data(), {elem_size});
   });
 }
-NVBENCH_BENCH_TYPES(relu_bench,
+NVBENCH_BENCH_TYPES(add_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
     .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});

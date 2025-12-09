@@ -77,8 +77,9 @@ struct BinaryDispatcher<Op, T, -1> {
     if (y_shape.size() == 1 || x0_shape == x1_shape) {
       BinaryDispatcher<Op, T, 1>()(stream, x0, x0_shape[0], x1, x1_shape[0], y,
                                    y_shape[0]);
+    } else {
+      throw std::runtime_error("unsupported binary operation");
     }
-    throw std::runtime_error("unsupported binary operation");
   }
 };
 
