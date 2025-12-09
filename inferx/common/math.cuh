@@ -160,4 +160,35 @@ struct Div {
   }
 };
 
+struct Equal {
+  template <typename T>
+  INFERX_DEVICE auto operator()(const T& a, const T& b) {
+    return a == b;
+  }
+};
+struct Less {
+  template <typename T>
+  INFERX_DEVICE auto operator()(const T& a, const T& b) {
+    return a < b;
+  }
+};
+struct Greater {
+  template <typename T>
+  INFERX_DEVICE auto operator()(const T& a, const T& b) {
+    return a > b;
+  }
+};
+struct And {
+  template <typename T>
+  INFERX_DEVICE auto operator()(const T& a, const T& b) {
+    return a && b;
+  }
+};
+struct Or {
+  template <typename T>
+  INFERX_DEVICE auto operator()(const T& a, const T& b) {
+    return a || b;
+  }
+};
+
 }  // namespace inferx
