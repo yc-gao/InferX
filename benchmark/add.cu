@@ -1,0 +1,27 @@
+#include <cuda_fp16.h>
+#include <nvbench/nvbench.cuh>
+
+#include "inferx/common/math.cuh"
+#include "inferx/kernel/BinaryDispatcher.cuh"
+#include "inferx/utils/device_vector.h"
+
+template <typename T>
+void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
+  const auto elem_size = state.get_int64("ElemSize");
+
+  inferx::utils::device_vector<T> vec_a(elem_size);
+  inferx::utils::device_vector<T> vec_b(elem_size);
+  inferx::utils::device_vector<T> vec_c(elem_size);
+
+  state.collect_cupti_metrics();
+  state.add_global_memory_reads<T>(elem_size * 2);
+  state.add_global_memory_writes<T>(elem_size);
+  state.exec([&](nvbench::launch& launch) {
+    inferx::kernel::BinaryDispatcher<inferx::Add, T>()(
+        launch.get_stream(), vec_a.data(), {elem_size}, vec_b.data(),
+        {elem_size}, vec_c.data(), {elem_size});
+  });
+}
+NVBENCH_BENCH_TYPES(relu_bench,
+                    NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
+    .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});

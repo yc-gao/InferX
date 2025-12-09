@@ -123,4 +123,41 @@ struct Cast<__half, int> {
   }
 };
 
+struct Add {
+  template <typename T>
+  INFERX_DEVICE float operator()(const T& a, const T& b) {
+    return a + b;
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& a, const __half2& b) {
+    return __hadd2(a, b);
+  }
+};
+struct Sub {
+  template <typename T>
+  INFERX_DEVICE float operator()(const T& a, const T& b) {
+    return a + b;
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& a, const __half2& b) {
+    return __hsub2(a, b);
+  }
+};
+struct Mul {
+  template <typename T>
+  INFERX_DEVICE float operator()(const T& a, const T& b) {
+    return a + b;
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& a, const __half2& b) {
+    return __hmul2(a, b);
+  }
+};
+struct Div {
+  template <typename T>
+  INFERX_DEVICE float operator()(const T& a, const T& b) {
+    return a + b;
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& a, const __half2& b) {
+    return __h2div(a, b);
+  }
+};
+
 }  // namespace inferx
