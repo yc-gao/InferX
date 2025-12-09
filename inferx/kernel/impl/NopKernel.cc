@@ -5,16 +5,19 @@
 namespace inferx {
 namespace kernel {
 
-class EmptyKernel : public KernelOperation {
+class NopKernel : public KernelOperation {
  public:
+  static std::string GetType() { return "Nop"; }
+
   using KernelOperation::KernelOperation;
 
   Status Execute(KernelExecContext &) override { return MakeStatus(); };
 };
-_DECLARE_KERNEL(EmptyKernel, "Reshape")
-_DECLARE_KERNEL(EmptyKernel, "Flatten")
-_DECLARE_KERNEL(EmptyKernel, "Squeeze")
-_DECLARE_KERNEL(EmptyKernel, "Unsqueeze")
+DECLARE_KERNEL(NopKernel)
+_DECLARE_KERNEL(NopKernel, "Reshape")
+_DECLARE_KERNEL(NopKernel, "Flatten")
+_DECLARE_KERNEL(NopKernel, "Squeeze")
+_DECLARE_KERNEL(NopKernel, "Unsqueeze")
 
 }  // namespace kernel
 }  // namespace inferx
