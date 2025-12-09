@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <numeric>
 #include <stdexcept>
 #include <vector>
 
@@ -178,9 +179,13 @@ struct BinaryDispatcher<Op, void, void, void, -1> {
                   const std::vector<std::int64_t>& x0_shape, B const* x1,
                   const std::vector<std::int64_t>& x1_shape, C* y,
                   const std::vector<std::int64_t>& y_shape) {
-    if (y_shape.size() == 1 || x0_shape == x1_shape) {
+    if (y_shape.size() == 1) {
       BinaryDispatcher<Op, A, B, C, 1>()(stream, x0, x0_shape[0], x1,
                                          x1_shape[0], y, y_shape[0]);
+    } else if (x0_shape == x1_shape) {
+      auto size =
+          std::reduce(y_shape.begin(), y_shape.end(), 1, std::multiplies<>());
+      BinaryDispatcher<Op, A, B, C, 1>()(stream, x0, size, x1, size, y, size);
     } else {
       throw std::runtime_error("unsupported binary operation");
     }
