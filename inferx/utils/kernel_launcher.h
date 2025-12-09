@@ -1,10 +1,12 @@
 #pragma once
 
+#include "inferx/common/cuda.h"
+
 namespace inferx {
 namespace utils {
 
 template <typename Op, typename... Args>
-__global__ void kernel_launcher(Op op, Args... args) {
+INFERX_GLOBAL void kernel_launcher(Op op, Args... args) {
   op.Execute(args...);
 }
 

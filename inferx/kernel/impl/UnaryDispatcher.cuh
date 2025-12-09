@@ -7,6 +7,7 @@
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
 
+#include "inferx/common/cuda.h"
 #include "inferx/utils/kernel_launcher.h"
 
 namespace inferx {
@@ -39,7 +40,7 @@ class UnaryDispatcher {
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x, y,
                                                                  n);
   }
-  __forceinline__ __device__ void Execute(In const* x, Out* y, std::size_t n) {
+  INFERX_DEVICE void Execute(In const* x, Out* y, std::size_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
       return;
@@ -61,8 +62,7 @@ class UnaryDispatcher<Op, __half, __half> {
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x, y,
                                                                  n);
   }
-  __forceinline__ __device__ void Execute(__half const* x, __half* y,
-                                          std::size_t n) {
+  INFERX_DEVICE void Execute(__half const* x, __half* y, std::size_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
       reinterpret_cast<__half2*>(y)[idx] =
@@ -86,8 +86,7 @@ class UnaryDispatcher<Op, In, __half> {
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x, y,
                                                                  n);
   }
-  __forceinline__ __device__ void Execute(In const* x, __half* y,
-                                          std::size_t n) {
+  INFERX_DEVICE void Execute(In const* x, __half* y, std::size_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
       reinterpret_cast<__half2*>(y)[idx] = Op()(
@@ -111,8 +110,7 @@ class UnaryDispatcher<Op, __half, Out> {
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x, y,
                                                                  n);
   }
-  __forceinline__ __device__ void Execute(__half const* x, Out* y,
-                                          std::size_t n) {
+  INFERX_DEVICE void Execute(__half const* x, Out* y, std::size_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
       reinterpret_cast<typename packed_type<Out, 2>::type*>(y)[idx] =
