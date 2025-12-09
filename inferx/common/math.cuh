@@ -48,6 +48,13 @@ struct Cos {
   INFERX_DEVICE __half operator()(const __half& val) { return hcos(val); }
   INFERX_DEVICE __half2 operator()(const __half2& val) { return h2cos(val); }
 };
+struct Atan {
+  INFERX_DEVICE float operator()(const float& val) { return atanf(val); }
+  INFERX_DEVICE __half operator()(const __half& val) { return atanf(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) {
+    return __half2((*this)(val.x), (*this)(val.y));
+  }
+};
 
 struct Sqrt {
   INFERX_DEVICE float operator()(const float& val) { return sqrtf(val); }
@@ -126,7 +133,7 @@ struct Cast<__half, int> {
 struct Sign {
   template <typename T>
   INFERX_DEVICE T operator()(const T& val) {
-    return val > 0 ? 1 : -1;
+    return val > (T)0 ? 1 : -1;
   }
   INFERX_DEVICE __half2 operator()(const __half2& val) {
     return __half2((*this)(val.x), (*this)(val.y));

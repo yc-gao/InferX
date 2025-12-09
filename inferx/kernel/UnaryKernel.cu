@@ -41,6 +41,11 @@ namespace kernel {
 
 UNARY_KERNEL(AbsKernel, Abs)
 UNARY_KERNEL(NegKernel, Neg)
+UNARY_KERNEL(SignKernel, Sign)
+
+UNARY_KERNEL(SinKernel, Sin)
+UNARY_KERNEL(CosKernel, Cos)
+UNARY_KERNEL(AtanKernel, Atan)
 UNARY_KERNEL(SqrtKernel, Sqrt)
 
 UNARY_KERNEL(ReluKernel, Relu)

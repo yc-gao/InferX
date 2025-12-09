@@ -20,10 +20,7 @@ _DECLARE_KERNEL(NopKernel, "Squeeze")
 _DECLARE_KERNEL(NopKernel, "Unsqueeze")
 
 // TODO: impl
-_DECLARE_KERNEL(NopKernel, "Atan")
 _DECLARE_KERNEL(NopKernel, "Pow")
-
-_DECLARE_KERNEL(NopKernel, "Sign")
 
 _DECLARE_KERNEL(NopKernel, "ReduceL2")
 _DECLARE_KERNEL(NopKernel, "ReduceSum")
