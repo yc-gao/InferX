@@ -25,17 +25,17 @@ enum class DataType {
   FLOAT16,
   FLOAT32,
   FLOAT64,
+  BOOL,
 };
 
 inline std::size_t GetByteSize(DataType dtype) {
-  static std::array dtype2size = {0, 1, 2, 4, 8, 1, 2, 4, 8, 1, 2, 4, 8};
+  static std::array dtype2size = {0, 1, 2, 4, 8, 1, 2, 4, 8, 1, 2, 4, 8, 1};
   return dtype2size[static_cast<int>(dtype)];
 }
 inline std::string ToString(DataType dtype) {
-  static std::array dtype2str = {
-      "undefined", "i8",  "i16", "i32", "i64", "u8",  "u16",
-      "u32",       "u64", "f8",  "f16", "f32", "f64",
-  };
+  static std::array dtype2str = {"undefined", "i8",  "i16", "i32", "i64",
+                                 "u8",        "u16", "u32", "u64", "f8",
+                                 "f16",       "f32", "f64", "bool"};
   return dtype2str[static_cast<int>(dtype)];
 }
 
@@ -82,6 +82,10 @@ inline DataType ConvertDataType<DataType>(onnx::TensorProto::DataType dtype) {
       break;
     case onnx::TensorProto::DataType::TensorProto_DataType_DOUBLE:
       return DataType::FLOAT64;
+      break;
+
+    case onnx::TensorProto::DataType::TensorProto_DataType_BOOL:
+      return DataType::BOOL;
       break;
     default:
       throw std::runtime_error(

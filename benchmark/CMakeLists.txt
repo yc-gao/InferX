@@ -7,6 +7,6 @@ macro(add_benchmark name)
     )
 endmacro()
 
-add_benchmark(relu relu.cu)
-add_benchmark(add add.cu)
+add_benchmark(unary unary.cu)
+add_benchmark(binary binary.cu)
 add_benchmark(gemm gemm.cu)

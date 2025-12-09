@@ -14,16 +14,17 @@
 namespace inferx {
 namespace kernel {
 
-template <typename Op, typename T, int N = -1>
+template <typename Op, typename A = void, typename B = void, typename C = void,
+          int N = -1>
 struct BinaryDispatcher;
 
-template <typename Op, typename T>
-struct BinaryDispatcher<Op, T, 1> {
+template <typename Op, typename A, typename B, typename C>
+struct BinaryDispatcher<Op, A, B, C, 1> {
   template <int N>
   struct Int {};
 
-  void operator()(cudaStream_t stream, T const* x0, std::int64_t x0_n,
-                  T const* x1, std::int64_t x1_n, T* y, std::int64_t n) {
+  void operator()(cudaStream_t stream, A const* x0, std::int64_t x0_n,
+                  B const* x1, std::int64_t x1_n, C* y, std::int64_t n) {
     const auto elem_per_thread = 1;
     const auto block_size = 128;
     const auto elem_per_block = elem_per_thread * block_size;
@@ -42,7 +43,7 @@ struct BinaryDispatcher<Op, T, 1> {
     }
   }
 
-  INFERX_DEVICE void Execute(T const* x0, T const* x1, T* y, std::int64_t n) {
+  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
       return;
@@ -50,7 +51,7 @@ struct BinaryDispatcher<Op, T, 1> {
     y[idx] = Op()(x0[idx], x1[idx]);
   }
 
-  INFERX_DEVICE void Execute(T const* x0, T const* x1, T* y, std::int64_t n,
+  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n,
                              Int<0>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
@@ -58,7 +59,7 @@ struct BinaryDispatcher<Op, T, 1> {
     }
     y[idx] = Op()(x0[0], x1[idx]);
   }
-  INFERX_DEVICE void Execute(T const* x0, T const* x1, T* y, std::int64_t n,
+  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n,
                              Int<1>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
@@ -69,7 +70,7 @@ struct BinaryDispatcher<Op, T, 1> {
 };
 
 template <typename Op>
-struct BinaryDispatcher<Op, __half, 1> {
+struct BinaryDispatcher<Op, __half, __half, __half, 1> {
   template <int N>
   struct Int {};
 
@@ -133,15 +134,16 @@ struct BinaryDispatcher<Op, __half, 1> {
   }
 };
 
-template <typename Op, typename T>
-struct BinaryDispatcher<Op, T, -1> {
-  void operator()(cudaStream_t stream, T const* x0,
-                  const std::vector<std::int64_t>& x0_shape, T const* x1,
-                  const std::vector<std::int64_t>& x1_shape, T* y,
+template <typename Op>
+struct BinaryDispatcher<Op, void, void, void, -1> {
+  template <typename A, typename B, typename C>
+  void operator()(cudaStream_t stream, A const* x0,
+                  const std::vector<std::int64_t>& x0_shape, B const* x1,
+                  const std::vector<std::int64_t>& x1_shape, C* y,
                   const std::vector<std::int64_t>& y_shape) {
     if (y_shape.size() == 1 || x0_shape == x1_shape) {
-      BinaryDispatcher<Op, T, 1>()(stream, x0, x0_shape[0], x1, x1_shape[0], y,
-                                   y_shape[0]);
+      BinaryDispatcher<Op, A, B, C, 1>()(stream, x0, x0_shape[0], x1,
+                                         x1_shape[0], y, y_shape[0]);
     } else {
       throw std::runtime_error("unsupported binary operation");
     }
