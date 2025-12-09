@@ -1,4 +1,27 @@
 #pragma once
 
+#include <array>
+
+#include <cuda_runtime.h>
+
 #define INFERX_DEVICE __forceinline__ __device__
 #define INFERX_GLOBAL __global__
+
+namespace inferx {
+
+template <typename T, int N>
+struct packed_type {
+  using type = std::array<T, N>;
+};
+
+template <>
+struct packed_type<float, 2> {
+  using type = float2;
+};
+
+template <>
+struct packed_type<int, 2> {
+  using type = int2;
+};
+
+}  // namespace inferx

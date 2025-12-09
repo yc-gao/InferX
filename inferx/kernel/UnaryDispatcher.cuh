@@ -12,21 +12,6 @@
 namespace inferx {
 namespace kernel {
 
-template <typename T, int N>
-struct packed_type {
-  using type = std::array<T, N>;
-};
-
-template <>
-struct packed_type<float, 2> {
-  using type = float2;
-};
-
-template <>
-struct packed_type<int, 2> {
-  using type = int2;
-};
-
 template <typename Op, typename In, typename Out>
 class UnaryDispatcher {
  public:
