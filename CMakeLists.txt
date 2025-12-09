@@ -41,7 +41,7 @@ target_link_libraries(inferx PUBLIC
     Boost::boost
     absl::str_format
     GSL
-    CUTLASS
+    nvidia::cutlass::cutlass
 )
 protobuf_generate(TARGET inferx)
 

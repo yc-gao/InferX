@@ -1,18 +1,11 @@
-include(ExternalProject)
+include(FetchContent)
 
-ExternalProject_Add(
-    cutlass_download
+set(CUTLASS_ENABLE_HEADERS_ONLY ON CACHE BOOL "Enable only the header library")
+FetchContent_Declare(
+    cutlass
     GIT_REPOSITORY https://github.com/NVIDIA/cutlass.git
     GIT_TAG v4.2.1
-    CONFIGURE_COMMAND ""
-    BUILD_COMMAND ""
-    INSTALL_COMMAND ""
+    EXCLUDE_FROM_ALL
 )
-
-ExternalProject_Get_property(cutlass_download SOURCE_DIR)
-add_library(CUTLASS INTERFACE)
-target_include_directories(CUTLASS INTERFACE
-    "${SOURCE_DIR}/include"
-)
-add_dependencies(CUTLASS cutlass_download)
+FetchContent_MakeAvailable(cutlass)
 
