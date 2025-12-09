@@ -135,6 +135,43 @@ struct BinaryDispatcher<Op, __half, __half, __half, 1> {
 };
 
 template <typename Op>
+struct BinaryDispatcher<Op, bool, bool, bool, 1> {
+  static constexpr auto elem_per_thread = 4;
+  static constexpr auto block_size = 128;
+  static constexpr auto elem_per_block = elem_per_thread * block_size;
+
+  void operator()(cudaStream_t stream, bool const* x0, std::int64_t x0_n,
+                  bool const* x1, std::int64_t x1_n, bool* y, std::int64_t n) {
+    const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
+
+    utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n);
+  }
+
+  INFERX_DEVICE void Execute(bool const* x0, bool const* x1, bool* y,
+                             std::int64_t n) {
+    auto idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if ((idx + 1) * elem_per_thread <= n) {
+      auto a = reinterpret_cast<char4 const*>(x0)[idx];
+      auto b = reinterpret_cast<char4 const*>(x1)[idx];
+      char4 c;
+      c.x = a.x && b.x;
+      c.y = a.y && b.y;
+      c.z = a.z && b.z;
+      c.w = a.w && b.w;
+
+      reinterpret_cast<char4*>(y)[idx] = c;
+    }
+    auto offset = n / elem_per_thread * elem_per_thread;
+    if (!idx) {
+#pragma unroll
+      for (int i = 0; i < elem_per_thread && offset + i < n; i++) {
+        y[offset + i] = x0[offset + i] && x1[offset + i];
+      }
+    }
+  }
+};
+
+template <typename Op>
 struct BinaryDispatcher<Op, void, void, void, -1> {
   template <typename A, typename B, typename C>
   void operator()(cudaStream_t stream, A const* x0,

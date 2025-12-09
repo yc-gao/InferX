@@ -123,6 +123,16 @@ struct Cast<__half, int> {
   }
 };
 
+struct Sign {
+  template <typename T>
+  INFERX_DEVICE T operator()(const T& val) {
+    return val > 0 ? 1 : -1;
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& val) {
+    return __half2((*this)(val.x), (*this)(val.y));
+  }
+};
+
 struct Add {
   template <typename T>
   INFERX_DEVICE float operator()(const T& a, const T& b) {

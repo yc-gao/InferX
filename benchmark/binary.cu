@@ -46,3 +46,21 @@ void equal_bench(nvbench::state& state, nvbench::type_list<T>) {
 NVBENCH_BENCH_TYPES(equal_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
     .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
+
+void and_bench(nvbench::state& state) {
+  const auto elem_size = state.get_int64("ElemSize");
+
+  inferx::utils::device_vector<bool> vec_a(elem_size);
+  inferx::utils::device_vector<bool> vec_b(elem_size);
+  inferx::utils::device_vector<bool> vec_c(elem_size);
+
+  state.collect_cupti_metrics();
+  state.add_global_memory_reads<bool>(elem_size * 2);
+  state.add_global_memory_writes<bool>(elem_size);
+  state.exec([&](nvbench::launch& launch) {
+    inferx::kernel::BinaryDispatcher<inferx::And>()(
+        launch.get_stream(), vec_a.data(), {elem_size}, vec_b.data(),
+        {elem_size}, vec_c.data(), {elem_size});
+  });
+}
+NVBENCH_BENCH(and_bench).add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
