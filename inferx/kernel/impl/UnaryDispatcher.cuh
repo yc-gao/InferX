@@ -2,7 +2,6 @@
 
 #include <array>
 #include <cstddef>
-#include <type_traits>
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
