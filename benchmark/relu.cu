@@ -12,6 +12,7 @@ void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
   inferx::utils::device_vector<T> vec_s(elem_size);
   inferx::utils::device_vector<T> vec_d(elem_size);
 
+  state.collect_cupti_metrics();
   state.add_global_memory_reads<T>(elem_size);
   state.add_global_memory_writes<T>(elem_size);
   state.exec([&](nvbench::launch& launch) {

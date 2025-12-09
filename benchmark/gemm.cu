@@ -13,6 +13,10 @@ void gemm_bench(nvbench::state& state, nvbench::type_list<T>) {
   inferx::utils::device_vector<T> mat_b(mat_size * mat_size);
   inferx::utils::device_vector<T> mat_c(mat_size * mat_size);
 
+  float alpha = 1;
+  float beta = 0;
+
+  state.collect_cupti_metrics();
   state.add_global_memory_reads<T>(mat_a.size() + mat_b.size());
   state.add_global_memory_writes<T>(mat_c.size());
   state.exec([&](nvbench::launch& launch) {
@@ -33,10 +37,10 @@ void gemm_bench(nvbench::state& state, nvbench::type_list<T>) {
         {mat_c.data(), mat_size},        // Tensor-ref for source matrix C
         {mat_c.data(), mat_size},  // Tensor-ref for destination matrix D (may
                                    // be different memory than source C matrix)
-        {1.0f, 0.0f});             // Scalars used in the Epilogue
-    gemm_operator.update(args, workspace.data());
-    gemm_operator.run(launch.get_stream());
+        {alpha, beta});            // Scalars used in the Epilogue
+    gemm_operator(args, nullptr, launch.get_stream());
   });
 }
-NVBENCH_BENCH_TYPES(gemm_bench, NVBENCH_TYPE_AXES(nvbench::type_list<float>))
-    .add_int64_axis("MatSize", {128});
+NVBENCH_BENCH_TYPES(gemm_bench,
+                    NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
+    .add_int64_axis("MatSize", {128, 256, 1024, 2048, 4096, 8192});

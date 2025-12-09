@@ -41,28 +41,26 @@ class device_vector {
   auto begin() const { return data(); }
   auto end() const { return data() + size(); }
 
+  device_vector<T>& From(const std::vector<T>& other) {
+    if (cudaSuccess != cudaMemcpy(data(), other.data(), size() * sizeof(T),
+                                  cudaMemcpyHostToDevice)) {
+      throw std::runtime_error("can't do host2device copy");
+    }
+    return *this;
+  }
+
+  void To(std::vector<T>& other) const {
+    if (cudaSuccess != cudaMemcpy(other.data(), data(),
+                                  other.size() * sizeof(T),
+                                  cudaMemcpyDeviceToHost)) {
+      throw std::runtime_error("can't do device2host copy");
+    }
+  }
+
  private:
   size_type len_;
   std::unique_ptr<T[], cuda_deleter> ptr_;
 };
-
-template <typename T>
-device_vector<T>& operator=(device_vector<T>& a, const std::vector<T>& b) {
-  if (cudaSuccess != cudaMemcpy(a.data(), b.data(), a.size() * sizeof(T),
-                                cudaMemcpyHostToDevice)) {
-    throw std::runtime_error();
-  }
-  return a;
-}
-
-template <typename T>
-std::vector<T>& operator=(std::vector<T>& a, const device_vector<T>& b) {
-  if (cudaSuccess != cudaMemcpy(a.data(), b.data(), a.size() * sizeof(T),
-                                cudaMemcpyDeviceToHost)) {
-    throw std::runtime_error();
-  }
-  return a;
-}
 
 }  // namespace utils
 }  // namespace inferx
