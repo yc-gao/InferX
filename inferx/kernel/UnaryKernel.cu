@@ -2,11 +2,11 @@
 
 #include "inferx/common/Status.h"
 #include "inferx/common/datatype.h"
+#include "inferx/common/math.cuh"
 #include "inferx/kernel/KernelExecContext.h"
 #include "inferx/kernel/KernelOperation.h"
 #include "inferx/kernel/KernelRegistry.h"
-#include "inferx/kernel/impl/UnaryDispatcher.cuh"
-#include "inferx/kernel/impl/math.cuh"
+#include "inferx/kernel/UnaryDispatcher.cuh"
 
 #define UNARY_KERNEL(cls, op_type)                                             \
   class cls : public KernelOperation {                                         \

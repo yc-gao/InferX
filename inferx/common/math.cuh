@@ -5,7 +5,6 @@
 #include "inferx/common/cuda.h"
 
 namespace inferx {
-namespace kernel {
 
 struct Identity {
   template <typename T>
@@ -124,5 +123,4 @@ struct Cast<__half, int> {
   }
 };
 
-}  // namespace kernel
 }  // namespace inferx
