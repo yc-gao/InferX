@@ -14,6 +14,20 @@ struct Identity {
   }
 };
 
+template <typename...>
+struct Seq;
+
+template <>
+struct Seq<> : public Identity {};
+
+template <typename T, typename... Args>
+struct Seq<T, Args...> {
+  template <typename U>
+  INFERX_DEVICE U operator()(const U& val) {
+    return T()(Seq<Args...>()(val));
+  }
+};
+
 struct Abs {
   INFERX_DEVICE float operator()(const float& val) {
     return val > 0 ? val : -val;
@@ -26,10 +40,41 @@ struct Neg {
   INFERX_DEVICE __half operator()(const __half& val) { return __hneg(val); }
   INFERX_DEVICE __half2 operator()(const __half2& val) { return __hneg2(val); }
 };
+
+struct Sin {
+  INFERX_DEVICE __half operator()(const __half& val) { return hsin(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2sin(val); }
+};
+struct Cos {
+  INFERX_DEVICE __half operator()(const __half& val) { return hcos(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2cos(val); }
+};
+
 struct Sqrt {
   INFERX_DEVICE float operator()(const float& val) { return sqrtf(val); }
   INFERX_DEVICE __half operator()(const __half& val) { return hsqrt(val); }
   INFERX_DEVICE __half2 operator()(const __half2& val) { return h2sqrt(val); }
+};
+struct Log {
+  INFERX_DEVICE __half operator()(const __half& val) { return hlog(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2log(val); }
+};
+struct Log10 {
+  INFERX_DEVICE __half operator()(const __half& val) { return hlog10(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2log10(val); }
+};
+struct Log2 {
+  INFERX_DEVICE __half operator()(const __half& val) { return hlog2(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2log2(val); }
+};
+
+struct Ceil {
+  INFERX_DEVICE __half operator()(const __half& val) { return hceil(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2ceil(val); }
+};
+struct Floor {
+  INFERX_DEVICE __half operator()(const __half& val) { return hfloor(val); }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return h2floor(val); }
 };
 
 struct Relu {
@@ -76,20 +121,6 @@ struct Cast<__half, int> {
   INFERX_DEVICE int operator()(const __half& val) { return (int)val; }
   INFERX_DEVICE int2 operator()(const __half2& val) {
     return make_int2((int)val.x, (int)val.y);
-  }
-};
-
-template <typename...>
-struct Seq;
-
-template <>
-struct Seq<> : public Identity {};
-
-template <typename T, typename... Args>
-struct Seq<T, Args...> {
-  template <typename U>
-  INFERX_DEVICE U operator()(const U& val) {
-    return T()(Seq<Args...>()(val));
   }
 };
 
