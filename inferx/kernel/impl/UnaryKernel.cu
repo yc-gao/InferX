@@ -21,11 +21,11 @@
                                                                                \
       if (y->GetDtype() == DataType::FLOAT32) {                                \
         UnaryDispatcher<op_type, float, float>()(                              \
-            x->GetBuf<float>(), y->GetBuf<float>(), y->GetSize(), ctx.stream); \
+            ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(), y->GetSize()); \
       } else if (y->GetDtype() == DataType::FLOAT16) {                         \
-        UnaryDispatcher<op_type, __half, __half>()(x->GetBuf<__half>(),        \
-                                                   y->GetBuf<__half>(),        \
-                                                   y->GetSize(), ctx.stream);  \
+        UnaryDispatcher<op_type, __half, __half>()(                            \
+            ctx.stream, x->GetBuf<__half>(), y->GetBuf<__half>(),              \
+            y->GetSize());                                                     \
       } else {                                                                 \
         return MakeStatus(StatusCode::kUnimplemented,                          \
                           "%s execute failed, unsupported dtype %d", #cls,     \

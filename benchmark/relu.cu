@@ -17,7 +17,7 @@ void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_writes<T>(elem_size);
   state.exec([&](nvbench::launch& launch) {
     inferx::kernel::UnaryDispatcher<inferx::kernel::Relu, T, T>()(
-        vec_s.data(), vec_d.data(), elem_size, launch.get_stream());
+        launch.get_stream(), vec_s.data(), vec_d.data(), elem_size);
   });
 }
 NVBENCH_BENCH_TYPES(relu_bench,
