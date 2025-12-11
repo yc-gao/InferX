@@ -19,6 +19,7 @@
 namespace inferx {
 namespace kernel {
 
+template <typename F1, typename F2>
 struct LastDimReducer {
   struct OneThreadOneLineReducer {
     template <typename T>
@@ -39,9 +40,9 @@ struct LastDimReducer {
         return;
       }
 
-      auto val = utils::ThreadReduceN(
+      auto val = F2()(utils::ThreadReduceN(
           x + idx * n, n, T{},
-          [](const auto& a, const auto& b) { return a + b; });
+          [](const auto& a, const auto& b) { return a + b; }, F1{}));
       if (keepdims) {
         utils::ThreadFillN(y + idx * n, n, val);
       } else {
@@ -71,8 +72,8 @@ struct LastDimReducer {
         return;
       }
 
-      T val = utils::WarpReduceN(x + line * n, n, T{},
-                                 [](auto a, auto b) { return a + b; });
+      T val = F2()(utils::WarpReduceN(
+          x + line * n, n, T{}, [](auto a, auto b) { return a + b; }, F1{}));
       if (LaneId() == 0) {
         if (keepdims) {
           utils::ThreadFillN(y + line, n, val);
@@ -96,7 +97,7 @@ struct LastDimReducer {
   }
 };
 
-template <typename T>
+template <typename T, typename F1 = Identity, typename F2 = Identity>
 struct ReduceDispatcher {
   void operator()(cudaStream_t stream, T const* x, T* y,
                   const std::vector<std::int64_t>& shape, std::int64_t axes,
@@ -113,7 +114,7 @@ struct ReduceDispatcher {
     if (axes == 0) {
       throw std::runtime_error("unsupported first dim reduce");
     } else if (axes == 2) {
-      LastDimReducer()(stream, x, y, dim0 * dim1, dim2, keepdims);
+      LastDimReducer<F1, F2>()(stream, x, y, dim0 * dim1, dim2, keepdims);
     } else {
       throw std::runtime_error("unsupported mid dim reduce");
     }
