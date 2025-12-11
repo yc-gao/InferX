@@ -48,6 +48,7 @@ class Operation {
   void ReplaceInput(Value *old_val, Value *new_val) {
     std::replace(inputs_.begin(), inputs_.end(), old_val, new_val);
   }
+  void RemoveLastInput() { inputs_.pop_back(); }
   void ClearInputs() { inputs_.clear(); }
   auto GetInputCount() const { return inputs_.size(); }
 
@@ -64,6 +65,7 @@ class Operation {
   void ReplaceOutput(Value *old_val, Value *new_val) {
     std::replace(outputs_.begin(), outputs_.end(), old_val, new_val);
   }
+  void RemoveLastOutput() { outputs_.pop_back(); }
   void ClearOutputs() { outputs_.clear(); }
   auto GetOutputCount() const { return outputs_.size(); }
 

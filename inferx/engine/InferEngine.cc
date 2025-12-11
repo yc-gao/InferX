@@ -2,14 +2,14 @@
 
 #include "inferx/engine/pass/BufferLoweringPass.h"
 #include "inferx/engine/pass/ConstantLoweringPass.h"
-#include "inferx/ir/pass/FixCastAttrPass.h"
+#include "inferx/ir/pass/CanonicalizePass.h"
 #include "inferx/kernel/KernelRegistry.h"
 
 namespace inferx {
 namespace engine {
 
 StatusOr<InferSession> InferEngine::BuildSession(ir::Graph graph) const {
-  STATUS_CHECK_RETURN(inferx::ir::FixCastAttrPass().RunOnGraph(&graph));
+  STATUS_CHECK_RETURN(inferx::ir::CanonicalizePass().RunOnGraph(&graph));
 
   STATUS_CHECK_RETURN(
       inferx::engine::ConstantLoweringPass().RunOnGraph(&graph));
