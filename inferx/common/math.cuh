@@ -56,6 +56,11 @@ struct Atan {
   }
 };
 
+struct Square {
+  INFERX_DEVICE float operator()(const float& val) { return val * val; }
+  INFERX_DEVICE __half operator()(const __half& val) { return val * val; }
+  INFERX_DEVICE __half2 operator()(const __half2& val) { return val * val; }
+};
 struct Sqrt {
   INFERX_DEVICE float operator()(const float& val) { return sqrtf(val); }
   INFERX_DEVICE __half operator()(const __half& val) { return hsqrt(val); }
