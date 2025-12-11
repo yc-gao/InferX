@@ -45,7 +45,8 @@ struct BinaryDispatcher<Op, A, B, C, 1> {
     }
   }
 
-  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n) {
+  INFERX_DEVICE void Execute(void*, A const* x0, B const* x1, C* y,
+                             std::int64_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
       return;
@@ -53,16 +54,16 @@ struct BinaryDispatcher<Op, A, B, C, 1> {
     y[idx] = Op()(x0[idx], x1[idx]);
   }
 
-  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n,
-                             Int<0>) {
+  INFERX_DEVICE void Execute(void*, A const* x0, B const* x1, C* y,
+                             std::int64_t n, Int<0>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
       return;
     }
     y[idx] = Op()(x0[0], x1[idx]);
   }
-  INFERX_DEVICE void Execute(A const* x0, B const* x1, C* y, std::int64_t n,
-                             Int<1>) {
+  INFERX_DEVICE void Execute(void*, A const* x0, B const* x1, C* y,
+                             std::int64_t n, Int<1>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
       return;
@@ -98,8 +99,8 @@ struct BinaryDispatcher<Op, __half, __half, __half, 1> {
     }
   }
 
-  INFERX_DEVICE void Execute(__half const* x0, __half const* x1, __half* y,
-                             std::int64_t n) {
+  INFERX_DEVICE void Execute(void*, __half const* x0, __half const* x1,
+                             __half* y, std::int64_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
       reinterpret_cast<__half2*>(y)[idx] =
@@ -111,8 +112,8 @@ struct BinaryDispatcher<Op, __half, __half, __half, 1> {
     }
   }
 
-  INFERX_DEVICE void Execute(__half const* x0, __half const* x1, __half* y,
-                             std::int64_t n, Int<0>) {
+  INFERX_DEVICE void Execute(void*, __half const* x0, __half const* x1,
+                             __half* y, std::int64_t n, Int<0>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     __half2 tmp(x0[0], x0[0]);
     if ((idx + 1) * 2 <= n) {
@@ -123,8 +124,8 @@ struct BinaryDispatcher<Op, __half, __half, __half, 1> {
       y[n - 1] = Op()(tmp.x, x1[n - 1]);
     }
   }
-  INFERX_DEVICE void Execute(__half const* x0, __half const* x1, __half* y,
-                             std::int64_t n, Int<1>) {
+  INFERX_DEVICE void Execute(void*, __half const* x0, __half const* x1,
+                             __half* y, std::int64_t n, Int<1>) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     __half2 tmp(x1[0], x1[0]);
     if ((idx + 1) * 2 <= n) {
@@ -151,7 +152,7 @@ struct BinaryDispatcher<Op, bool, bool, bool, 1> {
                                                                  y, n);
   }
 
-  INFERX_DEVICE void Execute(bool const* x0, bool const* x1, bool* y,
+  INFERX_DEVICE void Execute(void*, bool const* x0, bool const* x1, bool* y,
                              std::int64_t n) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * elem_per_thread <= n) {

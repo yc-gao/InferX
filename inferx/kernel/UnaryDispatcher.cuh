@@ -27,7 +27,7 @@ class UnaryDispatcher {
                                                                  args...);
   }
   template <typename... Args>
-  INFERX_DEVICE void Execute(In const* x, Out* y, std::size_t n,
+  INFERX_DEVICE void Execute(void*, In const* x, Out* y, std::size_t n,
                              Args&&... args) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= n) {
@@ -52,7 +52,7 @@ class UnaryDispatcher<Op, __half, __half> {
                                                                  args...);
   }
   template <typename... Args>
-  INFERX_DEVICE void Execute(__half const* x, __half* y, std::size_t n,
+  INFERX_DEVICE void Execute(void*, __half const* x, __half* y, std::size_t n,
                              Args&&... args) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
@@ -80,7 +80,7 @@ class UnaryDispatcher<Op, In, __half> {
                                                                  args...);
   }
   template <typename... Args>
-  INFERX_DEVICE void Execute(In const* x, __half* y, std::size_t n,
+  INFERX_DEVICE void Execute(void*, In const* x, __half* y, std::size_t n,
                              Args&&... args) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
@@ -108,7 +108,7 @@ class UnaryDispatcher<Op, __half, Out> {
                                                                  args...);
   }
   template <typename... Args>
-  INFERX_DEVICE void Execute(__half const* x, Out* y, std::size_t n,
+  INFERX_DEVICE void Execute(void*, __half const* x, Out* y, std::size_t n,
                              Args&&... args) {
     auto idx = blockIdx.x * blockDim.x + threadIdx.x;
     if ((idx + 1) * 2 <= n) {
