@@ -43,5 +43,10 @@ INFERX_DEVICE auto WarpId() {
   asm("mov.u32 %0, %%warpid;" : "=r"(ret) :);
   return ret;
 }
+INFERX_DEVICE auto WarpDim() {
+  unsigned ret;
+  asm("mov.u32 %0, %%nwarpid;" : "=r"(ret) :);
+  return ret;
+}
 
 }  // namespace inferx
