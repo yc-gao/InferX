@@ -33,4 +33,15 @@ struct packed_type<int, 4> {
   using type = int4;
 };
 
+INFERX_DEVICE auto LaneId() {
+  unsigned ret;
+  asm("mov.u32 %0, %%laneid;" : "=r"(ret) :);
+  return ret;
+}
+INFERX_DEVICE auto WarpId() {
+  unsigned ret;
+  asm("mov.u32 %0, %%warpid;" : "=r"(ret) :);
+  return ret;
+}
+
 }  // namespace inferx
