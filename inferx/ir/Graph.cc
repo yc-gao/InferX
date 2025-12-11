@@ -7,7 +7,22 @@
 
 #include "absl/strings/str_format.h"
 
-#include "inferx/utils/algorithm.h"
+namespace {
+
+template <class ForwardIt, class UnaryPred>
+ForwardIt swap_remove_if(ForwardIt first, ForwardIt last, UnaryPred p) {
+  using std::swap;
+
+  first = std::find_if(first, last, p);
+  if (first != last)
+    for (ForwardIt i = first; ++i != last;)
+      if (!p(*i)) {
+        swap(*first++, *i);
+      }
+  return first;
+}
+
+}  // namespace
 
 namespace inferx {
 namespace ir {
@@ -50,9 +65,9 @@ void Graph::EliminateDeadNode() {
   }
 
   // 3. remove dead nodes
-  auto iter = inferx::utils::remove_if(
-      op_storage_.begin(), op_storage_.end(),
-      [&](auto &item) { return !active_ops.count(item.get()); });
+  auto iter =
+      swap_remove_if(op_storage_.begin(), op_storage_.end(),
+                     [&](auto &item) { return !active_ops.count(item.get()); });
   for (auto first = iter; first != op_storage_.end(); ++first) {
     for (Value *val : (*first)->GetInputs()) {
       val->DelUser((*first).get());
