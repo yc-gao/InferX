@@ -9,7 +9,7 @@ namespace inferx {
 namespace utils {
 
 template <typename T = char>
-class CudaAllocator {
+class cuda_allocator{
  public:
   using value_type = T;
   using pointer_type = value_type *;

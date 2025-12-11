@@ -10,7 +10,7 @@
 #include "inferx/ir/Graph.h"
 #include "inferx/ir/OnnxParser.h"
 #include "inferx/ir/Value.h"
-#include "inferx/utils/CudaAllocator.h"
+#include "inferx/utils/cuda_allocator.h"
 
 int main(int argc, char* argv[]) {
   inferx::ir::Graph graph;
@@ -28,7 +28,7 @@ int main(int argc, char* argv[]) {
   std::vector<float> cpu_buf(x->GetSize(), 10);
   cpu_buf[0] = -1;
   cpu_buf[1] = 1;
-  inferx::utils::CudaAllocator<> alloc;
+  inferx::utils::cuda_allocator<> alloc;
   alloc.copy_from_cpu(x->GetBuf<float>(), cpu_buf.data(), x->GetSize());
 
   STATUS_CHECK_THROW(session->ExecuteSync(), std::runtime_error);

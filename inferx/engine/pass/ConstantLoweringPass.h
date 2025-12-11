@@ -4,14 +4,14 @@
 #include "inferx/ir/Graph.h"
 #include "inferx/ir/Pass.h"
 #include "inferx/ir/Value.h"
-#include "inferx/utils/CudaAllocator.h"
+#include "inferx/utils/cuda_allocator.h"
 
 namespace inferx {
 namespace engine {
 
 class ConstantLoweringPass : public ir::GraphPass {
  public:
-  using Alloc = utils::CudaAllocator<>;
+  using Alloc = utils::cuda_allocator<>;
 
   Status RunOnGraph(ir::Graph* graph) override {
     for (ir::Value* val : graph->GetValues()) {
