@@ -1,6 +1,6 @@
 #pragma once
 
-#include "inferx/common/cuda.h"
+#include "inferx/common/cuda.cuh"
 
 namespace inferx {
 namespace utils {

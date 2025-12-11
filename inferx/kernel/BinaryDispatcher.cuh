@@ -8,9 +8,9 @@
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
 
-#include "inferx/common/cuda.h"
+#include "inferx/common/cuda.cuh"
 #include "inferx/kernel/UnaryDispatcher.cuh"
-#include "inferx/utils/kernel_launcher.h"
+#include "inferx/utils/kernel_launcher.cuh"
 
 namespace inferx {
 namespace kernel {

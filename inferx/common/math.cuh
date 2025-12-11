@@ -2,7 +2,7 @@
 
 #include <cuda_fp16.h>
 
-#include "inferx/common/cuda.h"
+#include "inferx/common/cuda.cuh"
 
 namespace inferx {
 

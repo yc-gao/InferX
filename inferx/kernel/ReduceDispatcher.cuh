@@ -9,9 +9,9 @@
 #include <cute/algorithm/tensor_reduce.hpp>
 #include <cute/tensor.hpp>
 
-#include "inferx/common/cuda.h"
+#include "inferx/common/cuda.cuh"
 #include "inferx/common/math.cuh"
-#include "inferx/utils/kernel_launcher.h"
+#include "inferx/utils/kernel_launcher.cuh"
 
 namespace inferx {
 namespace kernel {
