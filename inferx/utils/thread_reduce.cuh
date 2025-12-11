@@ -6,6 +6,7 @@
 #include <cuda_fp16.h>
 
 #include "inferx/common/cuda.cuh"
+#include "inferx/utils/thread_load.cuh"
 
 namespace inferx {
 namespace utils {
@@ -26,7 +27,7 @@ INFERX_DEVICE auto ThreadReduceN(__half const* beg, std::size_t n, __half init,
   if (n > 4) {
     using vec_type = packed_type<__half, 4>::type;
     for (auto i = 1ul; i < n / 4; i++) {
-      auto tmp = reinterpret_cast<vec_type const*>(beg)[i];
+      auto tmp = ThreadLoad(reinterpret_cast<vec_type const*>(beg) + i);
 #pragma unroll
       for (int j = 0; j < 4; j++) {
         init = binary_op(init, tmp[j]);
@@ -38,7 +39,7 @@ INFERX_DEVICE auto ThreadReduceN(__half const* beg, std::size_t n, __half init,
   if (n > 2) {
     using vec_type = packed_type<__half, 2>::type;
     for (auto i = 1ul; i < n / 2; i++) {
-      auto tmp = reinterpret_cast<vec_type const*>(beg)[i];
+      auto tmp = ThreadLoad(reinterpret_cast<vec_type const*>(beg) + i);
 #pragma unroll
       for (auto j = 0; j < 2; j++) {
         init = binary_op(init, tmp[j]);

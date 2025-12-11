@@ -5,6 +5,7 @@
 
 #include "inferx/common/cuda.cuh"
 #include "inferx/utils/Int.h"
+#include "inferx/utils/thread_store.cuh"
 
 namespace inferx {
 namespace utils {
@@ -24,7 +25,7 @@ INFERX_DEVICE void ThreadFillN(__half* beg, std::size_t n, const __half& val) {
     vec_type tmp;
     tmp.fill(val);
     for (auto i = 0ul; i < n / 4; i++) {
-      reinterpret_cast<vec_type*>(beg)[i] = tmp;
+      ThreadStore(reinterpret_cast<vec_type*>(beg) + i, tmp);
     }
     beg += n & 0xfffffffffffffff0;
     n = n & 0xf;
@@ -34,7 +35,7 @@ INFERX_DEVICE void ThreadFillN(__half* beg, std::size_t n, const __half& val) {
     vec_type tmp;
     tmp.fill(val);
     for (auto i = 0ul; i < n / 2; i++) {
-      reinterpret_cast<vec_type*>(beg)[i] = tmp;
+      ThreadStore(reinterpret_cast<vec_type*>(beg) + i, tmp);
     }
     beg += n & 0xfffffffffffffffc;
     n = n & 0x3;
