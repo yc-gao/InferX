@@ -9,4 +9,5 @@ endmacro()
 
 add_benchmark(unary unary.cu)
 add_benchmark(binary binary.cu)
+add_benchmark(reduce reduce.cu)
 add_benchmark(gemm gemm.cu)
