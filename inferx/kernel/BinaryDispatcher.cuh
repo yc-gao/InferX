@@ -32,13 +32,14 @@ struct BinaryDispatcher<Op, A, B, C, 1> {
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
     if (x0_n == x1_n) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n);
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x0,
+                                                                   x1, y, n);
     } else if (x0_n == 1) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n,
-                                                        Int<0>{});
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
+          *this, x0, x1, y, n, Int<0>{});
     } else if (x1_n == 1) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n,
-                                                        Int<1>{});
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
+          *this, x0, x1, y, n, Int<1>{});
     } else {
       throw std::runtime_error("unsupported binary operation");
     }
@@ -84,13 +85,14 @@ struct BinaryDispatcher<Op, __half, __half, __half, 1> {
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
     if (x0_n == x1_n) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n);
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x0,
+                                                                   x1, y, n);
     } else if (x0_n == 1) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n,
-                                                        Int<0>{});
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
+          *this, x0, x1, y, n, Int<0>{});
     } else if (x1_n == 1) {
-      utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n,
-                                                        Int<1>{});
+      utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
+          *this, x0, x1, y, n, Int<1>{});
     } else {
       throw std::runtime_error("unsupported binary operation");
     }
@@ -145,7 +147,8 @@ struct BinaryDispatcher<Op, bool, bool, bool, 1> {
                   bool const* x1, std::int64_t x1_n, bool* y, std::int64_t n) {
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
-    utils::kernel_launcher<<<grid_size, block_size>>>(*this, x0, x1, y, n);
+    utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(*this, x0, x1,
+                                                                 y, n);
   }
 
   INFERX_DEVICE void Execute(bool const* x0, bool const* x1, bool* y,
