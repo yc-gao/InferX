@@ -24,6 +24,6 @@ void last_dim_reduce_bench(nvbench::state& state, nvbench::type_list<T>) {
 }
 NVBENCH_BENCH_TYPES(last_dim_reduce_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
-    .add_int64_axis("n", {1, 2, 4})
-    .add_int64_axis("m", {1ul << 20, 1ul << 24})
+    .add_int64_axis("n", {1, 2, 4, 16})
+    .add_int64_axis("m", {1ul << 20})
     .add_int64_axis("keepdims", {0, 1});

@@ -12,6 +12,7 @@
 #include "inferx/utils/kernel_launcher.cuh"
 #include "inferx/utils/thread_fill.cuh"
 #include "inferx/utils/thread_reduce.cuh"
+#include "inferx/utils/warp_reduce.cuh"
 
 namespace inferx {
 namespace kernel {
@@ -48,11 +49,13 @@ struct LastDimReducer {
   };
 
   struct OneWarpOneLineReducer {
+    static constexpr auto warp_size = 32;
+    static constexpr auto block_size = 128;
+    static constexpr auto line_per_block = block_size / warp_size;
+
     template <typename T>
     void operator()(cudaStream_t stream, T const* x, T* y, std::int64_t m,
                     std::int64_t n, bool keepdims) {
-      auto block_size = 128;
-      auto line_per_block = block_size / 32;
       auto grid_size = (m + line_per_block - 1) / line_per_block;
       utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
           *this, x, y, m, n, keepdims);
@@ -61,7 +64,20 @@ struct LastDimReducer {
     template <typename T>
     INFERX_DEVICE void Execute(void*, T const* x, T* y, std::int64_t m,
                                std::int64_t n, bool keepdims) {
-      // TODO: impl
+      auto line = blockIdx.x * line_per_block + WarpId();
+      if (line >= m) {
+        return;
+      }
+
+      T val = utils::WarpReduceN(x + line * n, n, T{},
+                                 [](auto a, auto b) { return a + b; });
+      if (LaneId() == 0) {
+        if (keepdims) {
+          utils::ThreadFillN(y + line, n, val);
+        } else {
+          y[line] = val;
+        }
+      }
     }
   };
 
