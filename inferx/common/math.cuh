@@ -56,6 +56,21 @@ struct Atan {
   }
 };
 
+struct Pow {
+  INFERX_DEVICE Pow(float exponent) : exponent(exponent) {}
+
+  INFERX_DEVICE float operator()(const float& val) {
+    return powf(val, exponent);
+  }
+  INFERX_DEVICE __half operator()(const __half& val) {
+    return (*this)((float)val);
+  }
+  INFERX_DEVICE __half2 operator()(const __half2& val) {
+    return __half2((*this)(val.x), (*this)(val.y));
+  }
+
+  float exponent;
+};
 struct Square {
   INFERX_DEVICE float operator()(const float& val) { return val * val; }
   INFERX_DEVICE __half operator()(const __half& val) { return val * val; }
