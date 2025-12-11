@@ -1,8 +1,10 @@
 #pragma once
 
-#include <array>
 #include <cstdint>
+#include <functional>
+#include <numeric>
 #include <stdexcept>
+#include <vector>
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
@@ -97,12 +99,21 @@ struct LastDimReducer {
 template <typename T>
 struct ReduceDispatcher {
   void operator()(cudaStream_t stream, T const* x, T* y,
-                  std::array<std::int64_t, 3> shape, std::int64_t axes,
+                  const std::vector<std::int64_t>& shape, std::int64_t axes,
                   bool keepdims) {
+    if (axes < 0) {
+      axes = shape.size() + axes;
+    }
+    auto dim0 = std::reduce(shape.begin(), shape.begin() + axes, 1,
+                            std::multiplies<>());
+    auto dim1 = shape[axes];
+    auto dim2 =
+        std::reduce(shape.begin() + axes, shape.end(), 1, std::multiplies<>());
+
     if (axes == 0) {
       throw std::runtime_error("unsupported first dim reduce");
     } else if (axes == 2) {
-      LastDimReducer()(stream, x, y, shape[0] * shape[1], shape[2], keepdims);
+      LastDimReducer()(stream, x, y, dim0 * dim1, dim2, keepdims);
     } else {
       throw std::runtime_error("unsupported mid dim reduce");
     }

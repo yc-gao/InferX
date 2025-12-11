@@ -26,6 +26,7 @@ class CanonicalizePass : public GraphPass {
       auto axes = *val->GetBuf<std::int64_t*>();
       op->SetAttr("axes", axes);
       op->RemoveLastInput();
+      val->DelUser(op);
     }
     return MakeStatus();
   }

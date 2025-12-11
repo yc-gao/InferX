@@ -23,7 +23,6 @@ _DECLARE_KERNEL(NopKernel, "Unsqueeze")
 _DECLARE_KERNEL(NopKernel, "Pow")
 
 _DECLARE_KERNEL(NopKernel, "ReduceL2")
-_DECLARE_KERNEL(NopKernel, "ReduceSum")
 
 _DECLARE_KERNEL(NopKernel, "Gather")
 _DECLARE_KERNEL(NopKernel, "Concat")
