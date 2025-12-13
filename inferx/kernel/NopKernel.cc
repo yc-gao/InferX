@@ -14,6 +14,8 @@ class NopKernel : public KernelOperation {
   Status Execute(KernelExecContext &) override { return MakeStatus(); };
 };
 DECLARE_KERNEL(NopKernel)
+
+// TODO: refactor, ref to inferx/engine/pass/BufferLoweringPass.cc
 _DECLARE_KERNEL(NopKernel, "Reshape")
 _DECLARE_KERNEL(NopKernel, "Flatten")
 _DECLARE_KERNEL(NopKernel, "Squeeze")
