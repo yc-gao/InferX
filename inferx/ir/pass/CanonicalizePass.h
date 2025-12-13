@@ -22,7 +22,7 @@ class CanonicalizePass : public GraphPass {
     op->SetAttr("to", ConvertDataType<DataType>(dtype));
     return MakeStatus();
   }
-  Status RunOnReduceSum(Graph*, Operation* op) {
+  Status RunOnReduce(Graph*, Operation* op) {
     if (op->GetInputCount() != 2) {
       return MakeStatus();
     }
@@ -61,9 +61,9 @@ class CanonicalizePass : public GraphPass {
       if (op->GetType() == "Cast") {
         STATUS_CHECK_RETURN(RunOnCast(graph, op));
       } else if (op->GetType() == "ReduceSum") {
-        STATUS_CHECK_RETURN(RunOnReduceSum(graph, op));
+        STATUS_CHECK_RETURN(RunOnReduce(graph, op));
       } else if (op->GetType() == "ReduceL2") {
-        STATUS_CHECK_RETURN(RunOnReduceSum(graph, op));
+        STATUS_CHECK_RETURN(RunOnReduce(graph, op));
       } else if (op->GetType() == "Pow") {
         STATUS_CHECK_RETURN(RunOnPow(graph, op));
       }
