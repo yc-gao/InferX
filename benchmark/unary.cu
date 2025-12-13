@@ -22,7 +22,8 @@ void copy_bench(nvbench::state& state, nvbench::type_list<T>) {
 }
 NVBENCH_BENCH_TYPES(copy_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
-    .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
+    .add_int64_axis("ElemSize",
+                    {(1ul << 10) + 1, (1ul << 20) + 1, (1ul << 30) + 1});
 
 template <typename T>
 void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
@@ -41,4 +42,5 @@ void relu_bench(nvbench::state& state, nvbench::type_list<T>) {
 }
 NVBENCH_BENCH_TYPES(relu_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
-    .add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
+    .add_int64_axis("ElemSize",
+                    {(1ul << 10) + 1, (1ul << 20) + 1, (1ul << 30) + 1});
