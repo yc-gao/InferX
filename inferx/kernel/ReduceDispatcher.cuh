@@ -114,7 +114,7 @@ struct ReduceDispatcher {
     if (axes == 0) {
       throw std::runtime_error("unsupported first dim reduce");
     } else if (axes == 2) {
-      LastDimReducer<F1, F2>()(stream, x, y, dim0 * dim1, dim2, keepdims);
+      LastDimReducer<F1, F2>()(stream, x, y, dim0, dim1, keepdims);
     } else {
       throw std::runtime_error("unsupported mid dim reduce");
     }
