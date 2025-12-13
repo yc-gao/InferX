@@ -10,16 +10,13 @@
 namespace inferx {
 namespace kernel {
 
-template <typename Op, typename In, typename Out>
 struct UnaryDispatcher {
-  static constexpr auto elem_per_thread =
-      128 / 8 / std::min(sizeof(In), sizeof(Out));
-  static constexpr auto block_size = 128;
-  static constexpr auto elem_per_block = elem_per_thread * block_size;
-
-  template <typename... Args>
-  void operator()(cudaStream_t stream, In const* x, Out* y, std::size_t n,
-                  Args&&... args) {
+  template <typename Op, typename In, typename Out>
+  void operator()(cudaStream_t stream, Op op, In const* x, Out* y,
+                  std::size_t n) {
+    const auto elem_per_thread = 128 / 8 / std::min(sizeof(In), sizeof(Out));
+    const auto block_size = 128;
+    const auto elem_per_block = elem_per_thread * block_size;
     const auto grid_size = (n + elem_per_block - 1) / elem_per_block;
 
     auto tensor_x = cute::make_tensor(cute::make_gmem_ptr(x),
@@ -37,14 +34,12 @@ struct UnaryDispatcher {
         tensor_identity, cute::make_shape(cute::Int<elem_per_thread>{}));
 
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
-        *this, tiled_tensor_x, tiled_tensor_y, tiled_tensor_identity, n,
-        args...);
+        *this, op, tiled_tensor_x, tiled_tensor_y, tiled_tensor_identity, n);
   }
-  template <typename... Args, typename T1, typename T2, typename T3>
-  INFERX_DEVICE void Execute(void*, const T1& tiled_tensor_x,
+  template <typename Op, typename T1, typename T2, typename T3>
+  INFERX_DEVICE void Execute(void*, Op op, const T1& tiled_tensor_x,
                              T2& tiled_tensor_y,
-                             const T3& tiled_tensor_identity, std::size_t n,
-                             Args&&... args) {
+                             const T3& tiled_tensor_identity, std::size_t n) {
     auto gidx = blockIdx.x * blockDim.x + threadIdx.x;
 
     auto thread_tensor_x = tiled_tensor_x(cute::_, gidx);
@@ -61,11 +56,11 @@ struct UnaryDispatcher {
     if (cute::reduce(thread_tensor_mask, true,
                      [](bool a, auto b) { return a && b; })) {
       cute::copy(thread_tensor_x, frag_x);
-      cute::transform(frag_x, frag_y, Op(args...));
+      cute::transform(frag_x, frag_y, op);
       cute::copy(frag_y, thread_tensor_y);
     } else {
       cute::copy_if(thread_tensor_mask, thread_tensor_x, frag_x);
-      cute::transform(frag_x, frag_y, Op(args...));
+      cute::transform(frag_x, frag_y, op);
       cute::copy_if(thread_tensor_mask, frag_y, thread_tensor_y);
     }
   }

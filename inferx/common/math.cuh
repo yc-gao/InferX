@@ -57,7 +57,7 @@ struct Atan {
 };
 
 struct Pow {
-  INFERX_DEVICE Pow(float exponent) : exponent(exponent) {}
+  INFERX_HOST_DEVICE Pow(float exponent) : exponent(exponent) {}
 
   INFERX_DEVICE float operator()(const float& val) {
     return powf(val, exponent);

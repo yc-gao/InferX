@@ -26,13 +26,11 @@ class PowKernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      UnaryDispatcher<Pow, float, float>()(ctx.stream, x->GetBuf<float>(),
-                                           y->GetBuf<float>(), y->GetSize(),
-                                           exponent_);
+      UnaryDispatcher()(ctx.stream, Pow(exponent_), x->GetBuf<float>(),
+                        y->GetBuf<float>(), y->GetSize());
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      UnaryDispatcher<Pow, __half, __half>()(ctx.stream, x->GetBuf<__half>(),
-                                             y->GetBuf<__half>(), y->GetSize(),
-                                             exponent_);
+      UnaryDispatcher()(ctx.stream, Pow(exponent_), x->GetBuf<__half>(),
+                        y->GetBuf<__half>(), y->GetSize());
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported dtype %d", "PowKernel",

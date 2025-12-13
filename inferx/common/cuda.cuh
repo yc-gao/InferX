@@ -5,6 +5,7 @@
 #include <cuda_runtime.h>
 
 #define INFERX_DEVICE __forceinline__ __device__
+#define INFERX_HOST_DEVICE __forceinline__ __host__ __device__
 #define INFERX_GLOBAL __global__
 
 namespace inferx {

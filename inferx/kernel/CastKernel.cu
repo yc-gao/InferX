@@ -23,28 +23,20 @@ class CastKernel : public KernelOperation {
 
     if (x->GetDtype() == DataType::FLOAT16 &&
         y->GetDtype() == DataType::FLOAT32) {
-      UnaryDispatcher<Cast<__half, float>, __half, float>()(
-          ctx.stream, x->GetBuf<__half>(), y->GetBuf<float>(), y->GetSize());
+      UnaryDispatcher()(ctx.stream, Cast<__half, float>(), x->GetBuf<__half>(),
+                        y->GetBuf<float>(), y->GetSize());
     } else if (x->GetDtype() == DataType::FLOAT32 &&
                y->GetDtype() == DataType::FLOAT16) {
-      UnaryDispatcher<Cast<float, __half>, float, __half>()(
-          ctx.stream, x->GetBuf<float>(), y->GetBuf<__half>(), y->GetSize());
-    } else if (x->GetDtype() == DataType::INT32 &&
-               y->GetDtype() == DataType::FLOAT16) {
-      UnaryDispatcher<Cast<int, __half>, int, __half>()(
-          ctx.stream, x->GetBuf<int>(), y->GetBuf<__half>(), y->GetSize());
-    } else if (x->GetDtype() == DataType::FLOAT16 &&
-               y->GetDtype() == DataType::INT32) {
-      UnaryDispatcher<Cast<__half, int>, __half, int>()(
-          ctx.stream, x->GetBuf<__half>(), y->GetBuf<int>(), y->GetSize());
+      UnaryDispatcher()(ctx.stream, Cast<float, __half>(), x->GetBuf<float>(),
+                        y->GetBuf<__half>(), y->GetSize());
     } else if (x->GetDtype() == DataType::INT32 &&
                y->GetDtype() == DataType::FLOAT32) {
-      UnaryDispatcher<Cast<int, float>, int, float>()(
-          ctx.stream, x->GetBuf<int>(), y->GetBuf<float>(), y->GetSize());
+      UnaryDispatcher()(ctx.stream, Cast<int, float>(), x->GetBuf<int>(),
+                        y->GetBuf<float>(), y->GetSize());
     } else if (x->GetDtype() == DataType::FLOAT32 &&
                y->GetDtype() == DataType::INT32) {
-      UnaryDispatcher<Cast<float, int>, float, int>()(
-          ctx.stream, x->GetBuf<float>(), y->GetBuf<int>(), y->GetSize());
+      UnaryDispatcher()(ctx.stream, Cast<float, int>(), x->GetBuf<float>(),
+                        y->GetBuf<int>(), y->GetSize());
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported cast from %d to %d",

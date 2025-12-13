@@ -8,32 +8,31 @@
 #include "inferx/kernel/KernelRegistry.h"
 #include "inferx/kernel/UnaryDispatcher.cuh"
 
-#define UNARY_KERNEL(cls, op_type)                                             \
-  class cls : public KernelOperation {                                         \
-   public:                                                                     \
-    static std::string GetType() { return #op_type; }                          \
-                                                                               \
-    using KernelOperation::KernelOperation;                                    \
-                                                                               \
-    Status Execute(KernelExecContext &ctx) override {                          \
-      ir::BufferedTensorValue *y = GetOutput<ir::BufferedTensorValue>(0);      \
-      ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);       \
-                                                                               \
-      if (y->GetDtype() == DataType::FLOAT32) {                                \
-        UnaryDispatcher<op_type, float, float>()(                              \
-            ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(), y->GetSize()); \
-      } else if (y->GetDtype() == DataType::FLOAT16) {                         \
-        UnaryDispatcher<op_type, __half, __half>()(                            \
-            ctx.stream, x->GetBuf<__half>(), y->GetBuf<__half>(),              \
-            y->GetSize());                                                     \
-      } else {                                                                 \
-        return MakeStatus(StatusCode::kUnimplemented,                          \
-                          "%s execute failed, unsupported dtype %d", #cls,     \
-                          static_cast<int>(y->GetDtype()));                    \
-      }                                                                        \
-      return MakeStatus();                                                     \
-    }                                                                          \
-  };                                                                           \
+#define UNARY_KERNEL(cls, op_type)                                         \
+  class cls : public KernelOperation {                                     \
+   public:                                                                 \
+    static std::string GetType() { return #op_type; }                      \
+                                                                           \
+    using KernelOperation::KernelOperation;                                \
+                                                                           \
+    Status Execute(KernelExecContext &ctx) override {                      \
+      ir::BufferedTensorValue *y = GetOutput<ir::BufferedTensorValue>(0);  \
+      ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);   \
+                                                                           \
+      if (y->GetDtype() == DataType::FLOAT32) {                            \
+        UnaryDispatcher()(ctx.stream, op_type(), x->GetBuf<float>(),       \
+                          y->GetBuf<float>(), y->GetSize());               \
+      } else if (y->GetDtype() == DataType::FLOAT16) {                     \
+        UnaryDispatcher()(ctx.stream, op_type(), x->GetBuf<__half>(),      \
+                          y->GetBuf<__half>(), y->GetSize());              \
+      } else {                                                             \
+        return MakeStatus(StatusCode::kUnimplemented,                      \
+                          "%s execute failed, unsupported dtype %d", #cls, \
+                          static_cast<int>(y->GetDtype()));                \
+      }                                                                    \
+      return MakeStatus();                                                 \
+    }                                                                      \
+  };                                                                       \
   DECLARE_KERNEL(cls)
 
 namespace inferx {
