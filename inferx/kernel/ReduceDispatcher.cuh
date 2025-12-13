@@ -111,12 +111,12 @@ struct ReduceDispatcher {
     auto dim2 =
         std::reduce(shape.begin() + axes, shape.end(), 1, std::multiplies<>());
 
-    if (axes == 0) {
-      throw std::runtime_error("unsupported first dim reduce");
-    } else if (axes == 2) {
+    if (axes == 2) {
       LastDimReducer<F1, F2>()(stream, x, y, dim0, dim1, keepdims);
-    } else {
+    } else if (axes == 1) {
       throw std::runtime_error("unsupported mid dim reduce");
+    } else {
+      throw std::runtime_error("unsupported first dim reduce");
     }
   }
 };
