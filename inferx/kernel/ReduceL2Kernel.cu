@@ -11,6 +11,7 @@
 namespace inferx {
 namespace kernel {
 
+// TODO: refactor
 class ReduceL2Kernel : public KernelOperation {
  public:
   static std::string GetType() { return "ReduceL2.const_axes"; }

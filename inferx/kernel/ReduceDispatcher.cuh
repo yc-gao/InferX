@@ -97,6 +97,7 @@ struct LastDimReducer {
   }
 };
 
+// TODO: refactor
 template <typename T, typename F1 = Identity, typename F2 = Identity>
 struct ReduceDispatcher {
   void operator()(cudaStream_t stream, T const* x, T* y,
