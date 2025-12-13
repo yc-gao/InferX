@@ -84,17 +84,26 @@ class RankedTensorValue : public Value {
 
 class BufferedTensorValue : public RankedTensorValue {
  public:
+  using RankedTensorValue::RankedTensorValue;
+
+  virtual void *GetBuf() = 0;
+  template <typename T>
+  T *GetBuf() {
+    return reinterpret_cast<T *>(GetBuf());
+  }
+};
+
+class ConstantTensorValue : public BufferedTensorValue {
+ public:
   using value_type = void;
   using pointer_type = value_type *;
   using deleter_type = std::function<void(pointer_type)>;
   using smart_pointer = std::unique_ptr<value_type, deleter_type>;
 
-  using RankedTensorValue::RankedTensorValue;
+  using BufferedTensorValue::BufferedTensorValue;
+  using BufferedTensorValue::GetBuf;
 
-  template <typename T = void>
-  T *GetBuf() {
-    return reinterpret_cast<T *>(buf_.get());
-  }
+  void *GetBuf() override { return buf_.get(); }
   void SetBuf(smart_pointer buf) { buf_ = std::move(buf); }
   void SetBuf(void *buf, deleter_type deleter) {
     SetBuf(smart_pointer(buf, std::move(deleter)));
@@ -102,11 +111,6 @@ class BufferedTensorValue : public RankedTensorValue {
 
  private:
   smart_pointer buf_;
-};
-
-class ConstantTensorValue : public BufferedTensorValue {
- public:
-  using BufferedTensorValue::BufferedTensorValue;
 };
 
 }  // namespace ir
