@@ -22,34 +22,29 @@
       ir::BufferedTensorValue *x1 = GetInput<ir::BufferedTensorValue>(1);      \
                                                                                \
       if (x0->GetDtype() == DataType::FLOAT32) {                               \
-        BinaryDispatcher<op_type>()(ctx.stream, x0->GetBuf<float>(),           \
-                                    x0->GetShape(), x1->GetBuf<float>(),       \
-                                    x1->GetShape(), y->GetBuf<bool>(),         \
-                                    y->GetShape());                            \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<float>(),         \
+                           x0->GetShape(), x1->GetBuf<float>(),                \
+                           x1->GetShape(), y->GetBuf<bool>(), y->GetShape());  \
       } else if (x0->GetDtype() == DataType::FLOAT16) {                        \
-        BinaryDispatcher<op_type>()(ctx.stream, x0->GetBuf<__half>(),          \
-                                    x0->GetShape(), x1->GetBuf<__half>(),      \
-                                    x1->GetShape(), y->GetBuf<bool>(),         \
-                                    y->GetShape());                            \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<__half>(),        \
+                           x0->GetShape(), x1->GetBuf<__half>(),               \
+                           x1->GetShape(), y->GetBuf<bool>(), y->GetShape());  \
       } else if (x0->GetDtype() == DataType::INT32) {                          \
-        BinaryDispatcher<op_type>()(                                           \
-            ctx.stream, x0->GetBuf<int>(), x0->GetShape(), x1->GetBuf<int>(),  \
-            x1->GetShape(), y->GetBuf<bool>(), y->GetShape());                 \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<int>(),           \
+                           x0->GetShape(), x1->GetBuf<int>(), x1->GetShape(),  \
+                           y->GetBuf<bool>(), y->GetShape());                  \
       } else if (x0->GetDtype() == DataType::INT16) {                          \
-        BinaryDispatcher<op_type>()(                                           \
-            ctx.stream, x0->GetBuf<std::int16_t>(), x0->GetShape(),            \
-            x1->GetBuf<std::int16_t>(), x1->GetShape(), y->GetBuf<bool>(),     \
-            y->GetShape());                                                    \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<std::int16_t>(),  \
+                           x0->GetShape(), x1->GetBuf<std::int16_t>(),         \
+                           x1->GetShape(), y->GetBuf<bool>(), y->GetShape());  \
       } else if (x0->GetDtype() == DataType::INT8) {                           \
-        BinaryDispatcher<op_type>()(ctx.stream, x0->GetBuf<std::int8_t>(),     \
-                                    x0->GetShape(), x1->GetBuf<std::int8_t>(), \
-                                    x1->GetShape(), y->GetBuf<bool>(),         \
-                                    y->GetShape());                            \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<std::int8_t>(),   \
+                           x0->GetShape(), x1->GetBuf<std::int8_t>(),          \
+                           x1->GetShape(), y->GetBuf<bool>(), y->GetShape());  \
       } else if (x0->GetDtype() == DataType::BOOL) {                           \
-        BinaryDispatcher<op_type>()(ctx.stream, x0->GetBuf<bool>(),            \
-                                    x0->GetShape(), x1->GetBuf<bool>(),        \
-                                    x1->GetShape(), y->GetBuf<bool>(),         \
-                                    y->GetShape());                            \
+        BinaryDispatcher()(ctx.stream, op_type(), x0->GetBuf<bool>(),          \
+                           x0->GetShape(), x1->GetBuf<bool>(), x1->GetShape(), \
+                           y->GetBuf<bool>(), y->GetShape());                  \
       }                                                                        \
                                                                                \
       return MakeStatus();                                                     \

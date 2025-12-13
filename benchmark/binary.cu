@@ -17,9 +17,9 @@ void add_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_reads<T>(elem_size * 2);
   state.add_global_memory_writes<T>(elem_size);
   state.exec([&](nvbench::launch& launch) {
-    inferx::kernel::BinaryDispatcher<inferx::Add>()(
-        launch.get_stream(), vec_a.data(), {elem_size}, vec_b.data(),
-        {elem_size}, vec_c.data(), {elem_size});
+    inferx::kernel::BinaryDispatcher()(launch.get_stream(), inferx::Add(),
+                                       vec_a.data(), {elem_size}, vec_b.data(),
+                                       {elem_size}, vec_c.data(), {elem_size});
   });
 }
 NVBENCH_BENCH_TYPES(add_bench,
@@ -38,9 +38,9 @@ void equal_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_reads<T>(elem_size * 2);
   state.add_global_memory_writes<bool>(elem_size);
   state.exec([&](nvbench::launch& launch) {
-    inferx::kernel::BinaryDispatcher<inferx::Equal>()(
-        launch.get_stream(), vec_a.data(), {elem_size}, vec_b.data(),
-        {elem_size}, vec_c.data(), {elem_size});
+    inferx::kernel::BinaryDispatcher()(launch.get_stream(), inferx::Equal(),
+                                       vec_a.data(), {elem_size}, vec_b.data(),
+                                       {elem_size}, vec_c.data(), {elem_size});
   });
 }
 NVBENCH_BENCH_TYPES(equal_bench,
@@ -58,9 +58,9 @@ void and_bench(nvbench::state& state) {
   state.add_global_memory_reads<bool>(elem_size * 2);
   state.add_global_memory_writes<bool>(elem_size);
   state.exec([&](nvbench::launch& launch) {
-    inferx::kernel::BinaryDispatcher<inferx::And>()(
-        launch.get_stream(), vec_a.data(), {elem_size}, vec_b.data(),
-        {elem_size}, vec_c.data(), {elem_size});
+    inferx::kernel::BinaryDispatcher()(launch.get_stream(), inferx::And(),
+                                       vec_a.data(), {elem_size}, vec_b.data(),
+                                       {elem_size}, vec_c.data(), {elem_size});
   });
 }
 NVBENCH_BENCH(and_bench).add_int64_axis("ElemSize", {1ul << 20, 1ul << 30});
