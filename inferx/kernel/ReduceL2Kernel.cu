@@ -13,7 +13,7 @@ namespace kernel {
 
 class ReduceL2Kernel : public KernelOperation {
  public:
-  static std::string GetType() { return "ReduceL2"; }
+  static std::string GetType() { return "ReduceL2.const_axes"; }
 
   ReduceL2Kernel(std::string name, std::string optype, ir::Graph *graph,
                  ir::Operation *op)

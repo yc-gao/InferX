@@ -31,6 +31,7 @@ class CanonicalizePass : public GraphPass {
       op->SetAttr("axes", axes);
       op->RemoveLastInput();
       val->DelUser(op);
+      op->SetType(op->GetType() + ".const_axes");
     }
     return MakeStatus();
   }
@@ -44,11 +45,13 @@ class CanonicalizePass : public GraphPass {
         op->SetAttr("exponent", exponent);
         op->RemoveLastInput();
         val->DelUser(op);
+        op->SetType(op->GetType() + ".const_expo");
       } else if (val->GetDtype() == DataType::FLOAT16) {
         float exponent = *val->GetBuf<__half>();
         op->SetAttr("exponent", exponent);
         op->RemoveLastInput();
         val->DelUser(op);
+        op->SetType(op->GetType() + ".const_expo");
       }
     }
     return MakeStatus();

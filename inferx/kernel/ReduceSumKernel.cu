@@ -14,7 +14,7 @@ namespace kernel {
 
 class ReduceSumKernel : public KernelOperation {
  public:
-  static std::string GetType() { return "ReduceSum"; }
+  static std::string GetType() { return "ReduceSum.const_axes"; }
 
   ReduceSumKernel(std::string name, std::string optype, ir::Graph *graph,
                   ir::Operation *op)

@@ -13,7 +13,7 @@ namespace kernel {
 
 class PowKernel : public KernelOperation {
  public:
-  static std::string GetType() { return "Pow"; }
+  static std::string GetType() { return "Pow.const_expo"; }
 
   PowKernel(std::string name, std::string optype, ir::Graph *graph,
             ir::Operation *op)
