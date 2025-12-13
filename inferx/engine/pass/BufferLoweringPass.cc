@@ -46,7 +46,7 @@ Status BufferLoweringPass::RunOnGraph(ir::Graph *graph) {
     new_val->SetDtype(ranked_val->GetDtype());
     new_val->SetShape(ranked_val->GetShape());
 
-    // TODO: refactor, ref to inferx/kernel/NopKernel.cc
+    // TODO: refactor
     if (ir::Operation *owner = val->GetOwner();
         owner &&
         (owner->GetType() == "Reshape" || owner->GetType() == "Flatten" ||
@@ -54,6 +54,7 @@ Status BufferLoweringPass::RunOnGraph(ir::Graph *graph) {
       BufferedTensorValueImpl *prev_val =
           owner->GetInput<BufferedTensorValueImpl>(0);
       new_val->SetBuf(prev_val->GetBuf(), [](auto) {});
+      owner->SetType("Nop");
     } else {
       new_val->SetBuf(
           alloc_.allocate(ranked_val->GetByteSize()), [alloc = alloc_](auto p) {

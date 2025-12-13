@@ -15,12 +15,6 @@ class NopKernel : public KernelOperation {
 };
 DECLARE_KERNEL(NopKernel)
 
-// TODO: refactor, ref to inferx/engine/pass/BufferLoweringPass.cc
-_DECLARE_KERNEL(NopKernel, "Reshape")
-_DECLARE_KERNEL(NopKernel, "Flatten")
-_DECLARE_KERNEL(NopKernel, "Squeeze")
-_DECLARE_KERNEL(NopKernel, "Unsqueeze")
-
 // TODO: impl
 _DECLARE_KERNEL(NopKernel, "Gather")
 _DECLARE_KERNEL(NopKernel, "Concat")
