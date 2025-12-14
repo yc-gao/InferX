@@ -5,6 +5,7 @@
 #include <cute/tensor.hpp>
 
 #include "inferx/common/cuda.cuh"
+#include "inferx/utils/Int.h"
 #include "inferx/utils/kernel_launcher.cuh"
 
 namespace inferx {
@@ -21,35 +22,27 @@ struct UnaryDispatcher {
 
     auto tensor_x = cute::make_tensor(cute::make_gmem_ptr(x),
                                       cute::make_layout(cute::make_shape(n)));
-    auto tiled_tensor_x = cute::tiled_divide(
-        tensor_x, cute::make_shape(cute::Int<elem_per_thread>{}));
-
     auto tensor_y = cute::make_tensor(cute::make_gmem_ptr(y),
                                       cute::make_layout(cute::make_shape(n)));
-    auto tiled_tensor_y = cute::tiled_divide(
-        tensor_y, cute::make_shape(cute::Int<elem_per_thread>{}));
-
-    auto tensor_identity = cute::make_identity_tensor(cute::make_shape(n));
-    auto tiled_tensor_identity = cute::tiled_divide(
-        tensor_identity, cute::make_shape(cute::Int<elem_per_thread>{}));
 
     utils::kernel_launcher<<<grid_size, block_size, 0, stream>>>(
-        *this, op, tiled_tensor_x, tiled_tensor_y, tiled_tensor_identity, n);
+        *this, op, tensor_x, tensor_y, n, utils::Int<elem_per_thread>{});
   }
-  template <typename Op, typename T1, typename T2, typename T3>
-  INFERX_DEVICE void Execute(void*, Op op, const T1& tiled_tensor_x,
-                             T2& tiled_tensor_y,
-                             const T3& tiled_tensor_identity, std::size_t n) {
+  template <typename Op, typename T1, typename T2, auto elem_per_thread>
+  INFERX_DEVICE void Execute(void*, Op op, const T1& tensor_x, T2& tensor_y,
+                             std::size_t n, utils::Int<elem_per_thread>) {
     auto gidx = blockIdx.x * blockDim.x + threadIdx.x;
 
-    auto thread_tensor_x = tiled_tensor_x(cute::_, gidx);
-    auto thread_tensor_y = tiled_tensor_y(cute::_, gidx);
+    auto thread_tensor_x = cute::local_tile(
+        tensor_x, cute::make_tile(cute::Int<elem_per_thread>{}), gidx);
+    auto thread_tensor_y = cute::local_tile(
+        tensor_y, cute::make_tile(cute::Int<elem_per_thread>{}), gidx);
 
-    auto thread_tensor_mask = cute::make_tensor<bool>(shape(thread_tensor_x));
-    cute::transform(tiled_tensor_identity(cute::_, gidx), thread_tensor_mask,
-                    [&](auto const& coord) {
-                      return cute::elem_less(coord, cute::make_shape(n));
-                    });
+    auto tensor_mask = cute::lazy::transform(
+        cute::make_identity_tensor(cute::make_shape(n)),
+        [&](const auto& c) { return cute::elem_less(c, cute::make_shape(n)); });
+    auto thread_tensor_mask = cute::local_tile(
+        tensor_mask, cute::make_tile(cute::Int<elem_per_thread>{}), gidx);
 
     auto frag_x = cute::make_tensor_like(thread_tensor_x);
     auto frag_y = cute::make_tensor_like(thread_tensor_y);
