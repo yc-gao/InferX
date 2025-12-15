@@ -18,12 +18,12 @@ void last_dim_reduce_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_reads<T>(vec_s.size());
   state.add_global_memory_writes<T>(vec_d.size());
   state.exec([&](nvbench::launch& launch) {
-    inferx::kernel::ReduceDispatcher<T>()(launch.get_stream(), vec_s.data(),
-                                          vec_d.data(), {m, 1, n}, 2, keepdims);
+    inferx::kernel::ReduceDispatcher()(launch.get_stream(), vec_s.data(),
+                                       vec_d.data(), {m, 1, n}, 2, keepdims);
   });
 }
 NVBENCH_BENCH_TYPES(last_dim_reduce_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
-    .add_int64_axis("n", {1, 2, 4, 16})
-    .add_int64_axis("m", {1ul << 20})
+    .add_int64_axis("n", {1, 2, 4, 8})
+    .add_int64_axis("m", {1ul << 20, 1ul << 30})
     .add_int64_axis("keepdims", {0, 1});

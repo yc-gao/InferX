@@ -28,13 +28,13 @@ class ReduceL2Kernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      ReduceDispatcher<float, Square, Sqrt>()(ctx.stream, x->GetBuf<float>(),
-                                              y->GetBuf<float>(), x->GetShape(),
-                                              axes_, keepdims_);
+      ReduceDispatcher()(ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(),
+                         x->GetShape(), axes_, keepdims_, inferx::Square(),
+                         inferx::Sqrt());
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      ReduceDispatcher<__half, Square, Sqrt>()(ctx.stream, x->GetBuf<__half>(),
-                                               y->GetBuf<__half>(),
-                                               x->GetShape(), axes_, keepdims_);
+      ReduceDispatcher()(ctx.stream, x->GetBuf<__half>(), y->GetBuf<__half>(),
+                         x->GetShape(), axes_, keepdims_, inferx::Square(),
+                         inferx::Sqrt());
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported datatype %d",

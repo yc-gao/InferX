@@ -29,13 +29,11 @@ class ReduceSumKernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      ReduceDispatcher<float>()(ctx.stream, x->GetBuf<float>(),
-                                y->GetBuf<float>(), x->GetShape(), axes_,
-                                keepdims_);
+      ReduceDispatcher()(ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(),
+                         x->GetShape(), axes_, keepdims_);
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      ReduceDispatcher<__half>()(ctx.stream, x->GetBuf<__half>(),
-                                 y->GetBuf<__half>(), x->GetShape(), axes_,
-                                 keepdims_);
+      ReduceDispatcher()(ctx.stream, x->GetBuf<__half>(), y->GetBuf<__half>(),
+                         x->GetShape(), axes_, keepdims_);
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported datatype %d",
