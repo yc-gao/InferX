@@ -4,6 +4,7 @@ project(inferx
     LANGUAGES C CXX CUDA)
 
 set(INFERX_ENABLE_BENCHMARK ON CACHE BOOL "Enable benchmark")
+set(INFERX_ENABLE_PYTHON ON CACHE BOOL "Enable python")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
@@ -50,5 +51,18 @@ protobuf_generate(TARGET inferx)
 add_subdirectory(tools)
 
 if(INFERX_ENABLE_BENCHMARK)
-add_subdirectory(benchmark)
+    add_subdirectory(benchmark)
+endif()
+
+if(INFERX_ENABLE_PYTHON)
+    file(GLOB_RECURSE PYTHON_SRCS
+        python/*.cc
+        python/*.cu
+    )
+    pybind11_add_module(py_inferx ${PYTHON_SRCS})
+    set_target_properties(py_inferx PROPERTIES
+        # BUILD_RPATH "$ORIGIN"
+        BUILD_RPATH_USE_ORIGIN ON
+    )
+    target_link_libraries(py_inferx PUBLIC pybind11::headers inferx)
 endif()
