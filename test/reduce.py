@@ -12,6 +12,6 @@ class Demo(nn.Module):
 
 
 model = Demo()
-torch_inputs = (torch.randn(2, 10), )
+torch_inputs = (torch.randn(2, 5), )
 input_names = ("x",)
 output_names = ("y",)

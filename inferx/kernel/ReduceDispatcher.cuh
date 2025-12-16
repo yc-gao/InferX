@@ -224,7 +224,9 @@ struct ReduceDispatcher {
     auto dim2 = std::reduce(shape.begin() + axes + 1, shape.end(), 1,
                             std::multiplies<>());
 
-    if (axes == 2) {
+    if (dim2 == 1) {
+      LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
+    } else if (axes == 2) {
       LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
     } else if (axes == 1) {
       throw std::runtime_error("unsupported mid dim reduce");

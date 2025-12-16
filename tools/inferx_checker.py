@@ -78,6 +78,11 @@ def main():
         sess.fetch_value(
             output_name, inferx_output.data_ptr())
 
+    for input_name, torch_input in zip(input_names, torch_inputs):
+        print(input_name, torch_input)
+    for output_name, inferx_output in zip(output_names, inferx_outputs):
+        print(output_name, inferx_output)
+
 
 if __name__ == "__main__":
     main()
