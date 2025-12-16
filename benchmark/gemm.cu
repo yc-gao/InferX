@@ -16,7 +16,7 @@ void gemm_bench(nvbench::state& state, nvbench::type_list<T>) {
   float beta = 0;
 
   state.collect_cupti_metrics();
-  state.add_element_count((m * n * k + m * n) * 2);
+  state.add_element_count(m * n * k * 2 + m * n * 2);
   state.add_global_memory_reads<T>(mat_a.size() + mat_b.size());
   state.add_global_memory_writes<T>(mat_c.size());
   state.exec([&](nvbench::launch& launch) {
