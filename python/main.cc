@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -11,14 +12,18 @@
 #include "inferx/ir/Graph.h"
 #include "inferx/ir/OnnxParser.h"
 
+namespace py = pybind11;
+
 class InferSession {
  public:
   InferSession(inferx::engine::InferSession sess) : sess_(std::move(sess)) {}
 
-  void set_value(const std::string& name, void* buf) {
+  void set_value(const std::string& name, py::int_ buf) {
     auto val = sess_.GetValue(name);
-    if (auto status = cudaMemcpy(val->GetBuf(), buf, val->GetByteSize(),
-                                 cudaMemcpyDeviceToDevice);
+    if (auto status =
+            cudaMemcpy(val->GetBuf(),
+                       reinterpret_cast<void const*>(buf.cast<std::uint64_t>()),
+                       val->GetByteSize(), cudaMemcpyDeviceToDevice);
         status != cudaSuccess) {
       throw std::runtime_error(absl::StrFormat(
           "InferSession set value failed, %s", cudaGetErrorString(status))
@@ -27,10 +32,11 @@ class InferSession {
     }
   }
 
-  void fetch_value(const std::string& name, void* buf) {
+  void fetch_value(const std::string& name, py::int_ buf) {
     auto val = sess_.GetValue(name);
-    if (auto status = cudaMemcpy(buf, val->GetBuf(), val->GetByteSize(),
-                                 cudaMemcpyDeviceToDevice);
+    if (auto status = cudaMemcpy(
+            reinterpret_cast<void*>(buf.cast<std::uint64_t>()), val->GetBuf(),
+            val->GetByteSize(), cudaMemcpyDeviceToDevice);
         status != cudaSuccess) {
       throw std::runtime_error(absl::StrFormat(
           "InferSession fetch value failed, %s", cudaGetErrorString(status))
@@ -65,7 +71,6 @@ class InferEngine {
   }
 };
 
-namespace py = pybind11;
 PYBIND11_MODULE(py_inferx, m, py::mod_gil_not_used()) {
   py::class_<InferEngine>(m, "InferEngine")
       .def(py::init<>())

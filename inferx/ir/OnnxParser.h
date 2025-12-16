@@ -59,8 +59,9 @@ class OnnxParser : public GraphPass {
       default:
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "OnnxParser parse attr failed, unsupport attr type %d",
-            attr.type());
+            "OnnxParser parse attr failed, unsupport attr type. "
+            "op name: '%s', op type: '%s', attr name: '%s', type: %d",
+            op->GetName(), op->GetType(), attr.name(), attr.type());
     }
     return MakeStatus();
   }

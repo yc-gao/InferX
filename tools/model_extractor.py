@@ -36,9 +36,12 @@ def main():
 
     if options.half:
         model = model.half()
-        torch_inputs = (x.half() for x in torch_inputs)
+        torch_inputs = (x.half() if torch.is_floating_point(x)
+                        else x for x in torch_inputs)
 
-    torch_outputs = (model(*torch_inputs),)
+    torch_outputs = model(*torch_inputs)
+    if not isinstance(torch_outputs, (tuple, list)):
+        torch_outputs = [torch_outputs]
 
     if options.output:
         os.makedirs(options.output)
@@ -64,4 +67,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
