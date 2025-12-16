@@ -27,7 +27,7 @@ class CanonicalizePass : public GraphPass {
       return MakeStatus();
     }
     if (ConstantTensorValue* val = op->GetInput<ConstantTensorValue>(1)) {
-      auto axes = *val->GetBuf<std::int64_t*>();
+      auto axes = *val->GetBuf<std::int64_t>();
       op->SetAttr("axes", axes);
       op->RemoveLastInput();
       val->DelUser(op);

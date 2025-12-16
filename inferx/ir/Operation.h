@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <any>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <vector>
 
@@ -28,13 +29,17 @@ class Operation {
     attrs_ = std::move(attrs);
   }
 
-  template <typename T>
+  template <typename T = std::any>
   T GetAttr(const std::string &key) {
-    return std::any_cast<T>(attrs_.at(key));
+    if constexpr (std::is_same_v<T, std::any>) {
+      return attrs_.at(key);
+    } else {
+      return std::any_cast<T>(attrs_.at(key));
+    }
   }
   template <typename T>
   void SetAttr(std::string key, T &&val) {
-    attrs_[std::move(key)] = std::forward<T>(val);
+    attrs_.emplace(std::move(key), std::forward<T>(val));
   }
 
   auto GetInputs() { return inputs_; }
