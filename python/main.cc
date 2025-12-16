@@ -3,6 +3,8 @@
 #include <memory>
 #include <string>
 
+#include <absl/strings/str_format.h>
+#include <cuda_runtime.h>
 #include <pybind11/pybind11.h>
 
 #include "inferx/common/Status.h"
@@ -11,27 +13,32 @@
 #include "inferx/ir/Graph.h"
 #include "inferx/ir/OnnxParser.h"
 
-class Buffer {
- public:
-  Buffer(void* ptr, std::size_t size) : ptr_(ptr), size_(size) {}
-
-  void* get_ptr() { return ptr_; }
-  std::size_t get_size() { return size_; }
-
- private:
-  void* ptr_;
-  std::size_t size_;
-};
-
 class InferSession {
  public:
   InferSession(inferx::engine::InferSession sess) : sess_(std::move(sess)) {}
 
-  Buffer get_buf(const std::string& name) {
+  void set_value(const std::string& name, void* buf) {
     auto val = sess_.GetValue(name);
-    Buffer buf = {.buf = reinterpret_cast<std::int8_t*>(val->GetBuf()),
-                  .size = val->GetByteSize()};
-    return buf;
+    if (auto status = cudaMemcpy(val->GetBuf(), buf, val->GetByteSize(),
+                                 cudaMemcpyDeviceToDevice);
+        status != cudaSuccess) {
+      throw std::runtime_error(absl::StrFormat(
+          "InferSession set value failed, %s", cudaGetErrorString(status))
+
+      );
+    }
+  }
+
+  void fetch_value(const std::string& name, void* buf) {
+    auto val = sess_.GetValue(name);
+    if (auto status = cudaMemcpy(buf, val->GetBuf(), val->GetByteSize(),
+                                 cudaMemcpyDeviceToDevice);
+        status != cudaSuccess) {
+      throw std::runtime_error(absl::StrFormat(
+          "InferSession fetch value failed, %s", cudaGetErrorString(status))
+
+      );
+    }
   }
 
   void execute_sync() {
@@ -67,10 +74,7 @@ PYBIND11_MODULE(py_inferx, m, py::mod_gil_not_used()) {
       .def("load_onnx", &InferEngine::load_onnx);
 
   py::class_<InferSession>(m, "InferSession")
-      .def("get_buf", &InferSession::get_buf)
+      .def("set_value", &InferSession::set_value)
+      .def("fetch_value", &InferSession::fetch_value)
       .def("execute_sync", &InferSession::execute_sync);
-
-  py::class_<Buffer>(m, "Buffer")
-      .def("get_ptr", &Buffer::get_ptr)
-      .def("get_size", &Buffer::get_size);
 }
