@@ -49,6 +49,10 @@ def create_session(module):
 
 def parse_options():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--rtol', type=float, default=1e-5)
+    parser.add_argument('--atol', type=float, default=1e-8)
+    parser.add_argument('--print-inputs', action='store_true')
+    parser.add_argument('--print-outputs', action='store_true')
     parser.add_argument('model_file')
     return parser.parse_args()
 
@@ -78,10 +82,18 @@ def main():
         sess.fetch_value(
             output_name, inferx_output.data_ptr())
 
-    for input_name, torch_input in zip(input_names, torch_inputs):
-        print(input_name, torch_input)
-    for output_name, inferx_output in zip(output_names, inferx_outputs):
-        print(output_name, inferx_output)
+    if options.print_inputs:
+        for input_name, torch_input in zip(input_names, torch_inputs):
+            print(input_name, torch_input)
+    if options.print_outputs:
+        for output_name, torch_output, inferx_output in zip(output_names, torch_outputs, inferx_outputs):
+            print(output_name, torch_output, inferx_output)
+
+    for output_name, torch_output, inferx_output in zip(output_names, torch_outputs, inferx_outputs):
+        if not torch.allclose(torch_output, inferx_output, options.rtol, options.atol):
+            print(f"output {output_name} mismatch")
+            print('torch output: ', torch_output)
+            print('inferx output: ', inferx_output)
 
 
 if __name__ == "__main__":
