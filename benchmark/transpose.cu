@@ -23,5 +23,5 @@ void transpose_bench(nvbench::state& state, nvbench::type_list<T>) {
 }
 NVBENCH_BENCH_TYPES(transpose_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
-    .add_int64_axis("N", {1024})
-    .add_int64_axis("M", {10240});
+    .add_int64_axis("M", {10240})
+    .add_int64_axis("N", {1023, 1024});

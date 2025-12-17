@@ -72,7 +72,7 @@ def main():
     torch_inputs = [x.cuda() for x in torch_inputs]
     torch_outputs = model(*torch_inputs)
     if not isinstance(torch_outputs, (tuple, list)):
-        torch_outputs = [torch_outputs]
+        torch_outputs = (torch_outputs,)
 
     inferx_outputs = [torch.empty_like(x) for x in torch_outputs]
     for input_name, torch_input in zip(input_names, torch_inputs):
