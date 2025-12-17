@@ -11,6 +11,7 @@
 namespace inferx {
 namespace kernel {
 
+// TODO: impl
 struct TransposeDispatcher {
   template <typename T>
   void operator()(cudaStream_t stream, T const* x, T* y, std::int64_t m,
