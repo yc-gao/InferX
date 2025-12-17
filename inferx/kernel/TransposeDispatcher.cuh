@@ -19,7 +19,8 @@ struct TransposeDispatcher {
     if (m == 1 || n == 1) {
       UnaryDispatcher()(stream, Identity(), x, y, m * n);
     } else {
-      auto block_tile = cute::make_shape(cute::Int<64>{}, cute::Int<64>{});
+      auto block_tile = cute::make_shape(cute::Int<4 * 32 / sizeof(T)>{},
+                                         cute::Int<4 * 32 / sizeof(T)>{});
 
       auto tensor_x =
           cute::make_tensor(cute::make_gmem_ptr(x), cute::make_shape(n, m));
@@ -33,7 +34,7 @@ struct TransposeDispatcher {
           cute::reverse(block_tile));  // ((TileM,TileN), RestM,RestN,L,...)
 
       auto thread_layout =
-          cute::make_layout(cute::make_shape(cute::Int<32>{}, cute::Int<4>{}));
+          cute::make_layout(cute::make_shape(cute::Int<32>{}, cute::Int<1>{}));
 
       dim3 gridDim(cute::size<1>(tiled_tensor_x),
                    cute::size<2>(tiled_tensor_x));
