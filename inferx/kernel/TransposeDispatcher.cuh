@@ -23,62 +23,94 @@ struct TransposeDispatcher {
 
       auto tensor_x =
           cute::make_tensor(cute::make_gmem_ptr(x), cute::make_shape(n, m));
-      auto tiled_tensor_x = cute::tiled_divide(tensor_x, block_tile);
+      auto tiled_tensor_x = cute::tiled_divide(
+          tensor_x, block_tile);  // ((TileN,TileM), RestN,RestM,L,...)
 
       auto tensor_y =
           cute::make_tensor(cute::make_gmem_ptr(y), cute::make_shape(m, n));
-      auto tiled_tensor_y =
-          cute::tiled_divide(tensor_y, cute::reverse(block_tile));
+      auto tiled_tensor_y = cute::tiled_divide(
+          tensor_y,
+          cute::reverse(block_tile));  // ((TileM,TileN), RestM,RestN,L,...)
 
       auto thread_layout =
           cute::make_layout(cute::make_shape(cute::Int<32>{}, cute::Int<4>{}));
-      auto val_layout = cute::make_layout(cute::make_shape(
-          cute::Int<std::max(1ul, 32 / 8 / sizeof(T))>{}, cute::Int<1>{}));
-
-      auto tiled_copy = cute::make_tiled_copy(
-          cute::Copy_Atom<cute::UniversalCopy<
-                              cute::uint_byte_t<sizeof(T) * size(val_layout)>>,
-                          T>{},
-          thread_layout, val_layout);
 
       dim3 gridDim(cute::size<1>(tiled_tensor_x),
-                   cute::size<2>(tiled_tensor_x));  // Grid shape corresponds to
-                                                    // modes m' and n'
+                   cute::size<2>(tiled_tensor_x));
       dim3 blockDim(size(thread_layout));
       utils::kernel_launcher<<<gridDim, blockDim, sizeof(T) * size(block_tile),
                                stream>>>(*this, tiled_tensor_x, tiled_tensor_y,
-                                         tiled_copy);
+                                         thread_layout);
     }
   }
 
-  template <typename TensorSrc, typename TensorDst, typename TiledCopy>
+  template <typename TensorSrc, typename TensorDst, typename ThreadLayout>
   INFERX_DEVICE void Execute(void* smem, TensorSrc const& tiled_tensor_x,
-                             TensorDst& tiled_tensor_y, TiledCopy& tiled_copy) {
-    auto thread_copy = tiled_copy.get_thread_slice(threadIdx.x);
+                             TensorDst& tiled_tensor_y,
+                             ThreadLayout& thread_layout) {
     {
       auto block_tensor_x = tiled_tensor_x(cute::make_coord(cute::_, cute::_),
                                            blockIdx.x, blockIdx.y);
-      auto thread_tensor_x = thread_copy.partition_S(block_tensor_x);
+      auto thread_tensor_x =
+          cute::local_partition(block_tensor_x, thread_layout, threadIdx.x);
 
       auto tensor_smem = cute::make_tensor(
-          reinterpret_cast<typename TensorSrc::value_type*>(smem),
-          cute::make_layout(shape(block_tensor_x), cute::LayoutRight{}));
-      auto thread_tensor_smem = thread_copy.partition_D(tensor_smem);
+          cute::make_smem_ptr(
+              reinterpret_cast<typename TensorSrc::value_type*>(smem)),
+          cute::composition(cute::Swizzle<5, 1>{},
+                            cute::make_layout(block_tensor_x.shape())));
+      auto thread_tensor_smem =
+          cute::local_partition(tensor_smem, thread_layout, threadIdx.x);
 
       cute::copy(thread_tensor_x, thread_tensor_smem);
+
+      // if (cute::thread0()) {
+      //   cute::print("block_tensor_x: ");
+      //   cute::print(block_tensor_x);
+      //   cute::print('\n');
+      //   cute::print("thread_tensor_x: ");
+      //   cute::print(thread_tensor_x);
+      //   cute::print('\n');
+      //   cute::print("tensor_smem: ");
+      //   cute::print(tensor_smem);
+      //   cute::print('\n');
+      //   cute::print("thread_tensor_smem: ");
+      //   cute::print(thread_tensor_smem);
+      //   cute::print('\n');
+      // }
     }
     __syncthreads();
     {
       auto block_tensor_y = tiled_tensor_y(cute::make_coord(cute::_, cute::_),
                                            blockIdx.y, blockIdx.x);
-      auto thread_tensor_y = thread_copy.partition_S(block_tensor_y);
+      auto thread_tensor_y =
+          cute::local_partition(block_tensor_y, thread_layout, threadIdx.x);
 
       auto tensor_smem = cute::make_tensor(
-          reinterpret_cast<typename TensorSrc::value_type*>(smem),
-          shape(block_tensor_y));
-      auto thread_tensor_smem = thread_copy.partition_D(tensor_smem);
+          cute::make_smem_ptr(
+              reinterpret_cast<typename TensorSrc::value_type*>(smem)),
+          cute::composition(
+              cute::Swizzle<5, 1>{},
+              cute::make_layout(block_tensor_y.shape(), cute::LayoutRight{})));
+      auto thread_tensor_smem =
+          cute::local_partition(tensor_smem, thread_layout, threadIdx.x);
 
-      cute::copy(tiled_copy, thread_tensor_smem, thread_tensor_y);
+      cute::copy(thread_tensor_smem, thread_tensor_y);
+
+      // if (cute::thread0()) {
+      //   cute::print("block_tensor_y: ");
+      //   cute::print(block_tensor_y);
+      //   cute::print('\n');
+      //   cute::print("thread_tensor_y: ");
+      //   cute::print(thread_tensor_y);
+      //   cute::print('\n');
+      //   cute::print("tensor_smem: ");
+      //   cute::print(tensor_smem);
+      //   cute::print('\n');
+      //   cute::print("thread_tensor_smem: ");
+      //   cute::print(thread_tensor_smem);
+      //   cute::print('\n');
+      // }
     }
   }
 };
