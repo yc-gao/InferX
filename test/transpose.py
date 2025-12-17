@@ -7,11 +7,11 @@ class Demo(nn.Module):
         super().__init__()
 
     def forward(self, x):
-        x = torch.permute(x, (2, 0, 1))
+        x = torch.permute(x, (1, 0))
         return x
 
 
 model = Demo()
-torch_inputs = (torch.randn(2, 3, 4), )
+torch_inputs = (torch.randn(10240, 1024), )
 input_names = ("x",)
 output_names = ("y",)
