@@ -84,9 +84,7 @@ struct MatrixTransposeDispatcher {
       auto tensor_smem = cute::make_tensor(
           cute::make_smem_ptr(
               reinterpret_cast<typename TensorSrc::value_type*>(smem)),
-          cute::composition(
-              cute::Swizzle<5, 0>{},
-              cute::make_layout(block_tensor_x.shape(), cute::LayoutRight{})));
+          cute::make_layout(block_tensor_x.shape(), cute::LayoutRight{}));
       auto thread_tensor_smem =
           cute::local_partition(tensor_smem, thread_layout,
                                 threadIdx.x);  // thread tile: (1, 32)
@@ -117,8 +115,7 @@ struct MatrixTransposeDispatcher {
       auto tensor_smem = cute::make_tensor(
           cute::make_smem_ptr(
               reinterpret_cast<typename TensorSrc::value_type*>(smem)),
-          cute::composition(cute::Swizzle<5, 0>{},
-                            cute::make_layout(block_tensor_y.shape())));
+          cute::make_layout(block_tensor_y.shape()));
       auto thread_tensor_smem =
           cute::local_partition(tensor_smem, thread_layout,
                                 threadIdx.x);  // thread tile: (1, 32)
@@ -140,11 +137,12 @@ struct TransposeDispatcher {
                   std::vector<std::int64_t> perm) {
     // N, C, H, W
     // 0, 2, 3, 1
-    for (int i = 1; i < perm.size();) {
-      if (perm[i] = perm[i - 1] + 1) {
+    for (int i = 1, e = perm.size(); i < e;) {
+      if (perm[i] == perm[i - 1] + 1) {
         shape[perm[i - 1]] *= shape[perm[i]];
         shape.erase(shape.begin() + perm[i]);
         perm.erase(perm.begin() + i);
+        --e;
       } else {
         ++i;
       }
