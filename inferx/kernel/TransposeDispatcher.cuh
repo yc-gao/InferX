@@ -94,6 +94,8 @@ struct MatrixTransposeDispatcher {
         cute::copy_if(thread_tensor_x_mask, thread_tensor_x,
                       thread_tensor_smem);
       }
+      cute::cp_async_fence();
+      cute::cp_async_wait<0>();
       __syncthreads();
     }
     {
