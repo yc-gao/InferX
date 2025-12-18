@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <numeric>
-#include <stdexcept>
 #include <vector>
 
 #include <cuda_fp16.h>
@@ -197,22 +196,22 @@ struct OneThreadOneLineReducer {
 
 struct LastDimReducer {
   template <typename T, typename F1, typename F2>
-  void operator()(cudaStream_t stream, T const* x, T* y, std::int64_t m,
+  bool operator()(cudaStream_t stream, T const* x, T* y, std::int64_t m,
                   std::int64_t n, bool keepdims, F1 f1, F2 f2) {
     if (OneThreadMultiLineReducer()(stream, x, y, m, n, keepdims, f1, f2)) {
-      return;
+      return true;
     }
     if (OneThreadOneLineReducer()(stream, x, y, m, n, keepdims, f1, f2)) {
-      return;
+      return true;
     }
-    throw std::runtime_error("unsupported last dim reducer");
+    return false;
   }
 };
 
 struct ReduceDispatcher {
   template <typename T, typename F1 = inferx::Identity,
             typename F2 = inferx::Identity>
-  void operator()(cudaStream_t stream, T const* x, T* y,
+  bool operator()(cudaStream_t stream, T const* x, T* y,
                   const std::vector<std::int64_t>& shape, std::int64_t axes,
                   bool keepdims, F1 f1 = {}, F2 f2 = {}) {
     if (axes < 0) {
@@ -225,13 +224,11 @@ struct ReduceDispatcher {
                             std::multiplies<>());
 
     if (dim2 == 1) {
-      LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
+      return LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
     } else if (axes == 2) {
-      LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
-    } else if (axes == 1) {
-      throw std::runtime_error("unsupported mid dim reduce");
+      return LastDimReducer()(stream, x, y, dim0, dim1, keepdims, f1, f2);
     } else {
-      throw std::runtime_error("unsupported first dim reduce");
+      return false;
     }
   }
 };

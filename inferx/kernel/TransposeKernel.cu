@@ -25,14 +25,29 @@ class TransposeKernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      TransposeDispatcher()(ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(),
-                            x->GetShape(), perm_);
+      if (!TransposeDispatcher()(ctx.stream, x->GetBuf<float>(),
+                                 y->GetBuf<float>(), x->GetShape(), perm_)) {
+        return MakeStatus(
+            StatusCode::kUnimplemented,
+            "%s execute failed, can't find available kernel. op: '%s'",
+            "TransposeKernel", GetName());
+      }
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      TransposeDispatcher()(ctx.stream, x->GetBuf<__half>(),
-                            y->GetBuf<__half>(), x->GetShape(), perm_);
+      if (!TransposeDispatcher()(ctx.stream, x->GetBuf<__half>(),
+                                 y->GetBuf<__half>(), x->GetShape(), perm_)) {
+        return MakeStatus(
+            StatusCode::kUnimplemented,
+            "%s execute failed, can't find available kernel. op: '%s'",
+            "TransposeKernel", GetName());
+      }
     } else if (y->GetDtype() == DataType::INT32) {
-      TransposeDispatcher()(ctx.stream, x->GetBuf<int>(), y->GetBuf<int>(),
-                            x->GetShape(), perm_);
+      if (!TransposeDispatcher()(ctx.stream, x->GetBuf<int>(), y->GetBuf<int>(),
+                                 x->GetShape(), perm_)) {
+        return MakeStatus(
+            StatusCode::kUnimplemented,
+            "%s execute failed, can't find available kernel. op: '%s'",
+            "TransposeKernel", GetName());
+      }
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported datatype %d",

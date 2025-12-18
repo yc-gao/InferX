@@ -29,11 +29,23 @@ class ReduceSumKernel : public KernelOperation {
     ir::BufferedTensorValue *x = GetInput<ir::BufferedTensorValue>(0);
 
     if (y->GetDtype() == DataType::FLOAT32) {
-      ReduceDispatcher()(ctx.stream, x->GetBuf<float>(), y->GetBuf<float>(),
-                         x->GetShape(), axes_, keepdims_);
+      if (!ReduceDispatcher()(ctx.stream, x->GetBuf<float>(),
+                              y->GetBuf<float>(), x->GetShape(), axes_,
+                              keepdims_)) {
+        return MakeStatus(
+            StatusCode::kUnimplemented,
+            "%s execute failed, can't find available kernel. op: '%s'",
+            "ReduceSumKernel", GetName());
+      }
     } else if (y->GetDtype() == DataType::FLOAT16) {
-      ReduceDispatcher()(ctx.stream, x->GetBuf<__half>(), y->GetBuf<__half>(),
-                         x->GetShape(), axes_, keepdims_);
+      if (!ReduceDispatcher()(ctx.stream, x->GetBuf<__half>(),
+                              y->GetBuf<__half>(), x->GetShape(), axes_,
+                              keepdims_)) {
+        return MakeStatus(
+            StatusCode::kUnimplemented,
+            "%s execute failed, can't find available kernel. op: '%s'",
+            "ReduceSumKernel", GetName());
+      }
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
                         "%s execute failed, unsupported datatype %d",

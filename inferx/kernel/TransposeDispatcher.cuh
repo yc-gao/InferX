@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <stdexcept>
 #include <vector>
 
 #include <cuda_runtime.h>
@@ -132,7 +131,7 @@ struct MatrixTransposeDispatcher {
 
 struct TransposeDispatcher {
   template <typename T>
-  void operator()(cudaStream_t stream, T const* x, T* y,
+  bool operator()(cudaStream_t stream, T const* x, T* y,
                   std::vector<std::int64_t> shape,
                   std::vector<std::int64_t> perm) {
     // N, C, H, W
@@ -150,12 +149,14 @@ struct TransposeDispatcher {
     if (perm.size() == 2 && perm[0] == 1 && perm[1] == 0) {
       // matrix transpose
       MatrixTransposeDispatcher()(stream, x, y, shape[0], shape[1]);
+      return true;
     } else if (perm.size() == 3 && perm[0] == 0 && perm[1] == 2 &&
                perm[2] == 1) {
       // batched matrix transpose
       MatrixTransposeDispatcher()(stream, x, y, shape[0], shape[1], shape[2]);
+      return true;
     } else {
-      throw std::runtime_error("unsupport transpose kernel");
+      return false;
     }
   }
 };
