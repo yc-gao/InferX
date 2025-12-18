@@ -19,6 +19,14 @@ def import_from_path(module_name, file_path):
     return module
 
 
+def torch_forward(model, torch_inputs):
+    torch_outputs = model(*torch_inputs)
+    if not isinstance(torch_outputs, (tuple, list)):
+        torch_outputs = (torch_outputs,)
+    torch_outputs = tuple(x.contiguous() for x in torch_outputs)
+    return torch_outputs
+
+
 def simplify_inplace(onnx_path):
     onnx_model = onnx.load(onnx_path)
     onnx_model, _ = simplify(onnx_model)
@@ -70,9 +78,7 @@ def main():
 
     model = model.cuda()
     torch_inputs = [x.cuda() for x in torch_inputs]
-    torch_outputs = model(*torch_inputs)
-    if not isinstance(torch_outputs, (tuple, list)):
-        torch_outputs = (torch_outputs,)
+    torch_outputs = torch_forward(model, torch_inputs)
 
     inferx_outputs = [torch.empty_like(x) for x in torch_outputs]
     for input_name, torch_input in zip(input_names, torch_inputs):
