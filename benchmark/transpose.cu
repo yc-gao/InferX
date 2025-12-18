@@ -18,10 +18,10 @@ void transpose_bench(nvbench::state& state, nvbench::type_list<T>) {
   state.add_global_memory_writes<T>(vec_d.size());
   state.exec([&](nvbench::launch& launch) {
     inferx::kernel::TransposeDispatcher()(launch.get_stream(), vec_s.data(),
-                                          vec_d.data(), m, n);
+                                          vec_d.data(), {m, n}, {1, 0});
   });
 }
 NVBENCH_BENCH_TYPES(transpose_bench,
                     NVBENCH_TYPE_AXES(nvbench::type_list<__half, float>))
     .add_int64_axis("M", {10240})
-    .add_int64_axis("N", {1023, 1024});
+    .add_int64_axis("N", {1024});
