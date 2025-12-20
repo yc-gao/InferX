@@ -12,7 +12,6 @@
 namespace inferx {
 namespace kernel {
 
-// TODO: refactor
 class ReduceSumKernel : public KernelOperation {
  public:
   static std::string GetType() { return "ReduceSum.const_axes"; }
