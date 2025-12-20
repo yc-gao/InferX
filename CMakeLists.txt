@@ -9,7 +9,9 @@ set(INFERX_ENABLE_PYTHON ON CACHE BOOL "Enable python interface")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-set(CMAKE_POSITION_INDEPENDENT_CODE True)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
+set(CMAKE_INSTALL_RPATH "$ORIGIN")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,7 +32,7 @@ add_subdirectory(3rdparty)
 add_subdirectory(inferx)
 
 if(INFERX_ENABLE_TOOLS)
-add_subdirectory(tools)
+    add_subdirectory(tools)
 endif()
 
 if(INFERX_ENABLE_BENCHMARK)
@@ -43,8 +45,6 @@ if(INFERX_ENABLE_PYTHON)
         python/*.cu
     )
     pybind11_add_module(py_inferx ${PYTHON_SRCS})
-    set_target_properties(py_inferx PROPERTIES
-        BUILD_RPATH_USE_ORIGIN ON
-    )
     target_link_libraries(py_inferx PUBLIC pybind11::headers inferx)
 endif()
+
