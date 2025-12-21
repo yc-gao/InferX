@@ -39,7 +39,7 @@ class CastKernel : public KernelOperation {
                         y->GetBuf<int>(), y->GetSize());
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
-                        "%s execute failed, unsupported cast from %d to %d",
+                        "{} execute failed, unsupported cast from {} to {}",
                         "CastKernel", static_cast<int>(x->GetDtype()),
                         static_cast<int>(y->GetDtype()));
     }

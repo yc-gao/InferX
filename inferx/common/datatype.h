@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 
-#include <absl/strings/str_format.h>
+#include <fmt/base.h>
 
 #include "inferx/proto/onnx.pb.h"
 
@@ -89,7 +89,7 @@ inline DataType ConvertDataType<DataType>(onnx::TensorProto::DataType dtype) {
       break;
     default:
       throw std::runtime_error(
-          absl::StrFormat("Unsupported onnx datatype %d", dtype));
+          fmt::format("unsupported onnx datatype {}", static_cast<int>(dtype)));
   }
 }
 

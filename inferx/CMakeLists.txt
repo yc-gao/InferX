@@ -22,7 +22,7 @@ target_link_libraries(inferx PUBLIC
     CUDA::cudart CUDA::cuda_driver
     protobuf::libprotobuf
     Boost::boost
-    absl::str_format
+    fmt::fmt-header-only
     GSL
     nvidia::cutlass::cutlass
 )

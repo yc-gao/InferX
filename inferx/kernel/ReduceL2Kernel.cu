@@ -32,7 +32,7 @@ class ReduceL2Kernel : public KernelOperation {
                               keepdims_, inferx::Square(), inferx::Sqrt())) {
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "%s execute failed, can't find available kernel. op: '%s'",
+            "{} execute failed, can't find available kernel. op: '{}'",
             "ReduceSumKernel", GetName());
       }
     } else if (y->GetDtype() == DataType::FLOAT16) {
@@ -41,12 +41,12 @@ class ReduceL2Kernel : public KernelOperation {
                               keepdims_, inferx::Square(), inferx::Sqrt())) {
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "%s execute failed, can't find available kernel. op: '%s'",
+            "{} execute failed, can't find available kernel. op: '{}'",
             "ReduceSumKernel", GetName());
       }
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
-                        "%s execute failed, unsupported datatype %d",
+                        "{} execute failed, unsupported datatype {}",
                         "ReduceSumKernel", static_cast<int>(y->GetDtype()));
     }
 

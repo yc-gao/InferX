@@ -8,8 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "absl/strings/str_format.h"
-#include "absl/strings/str_join.h"
+#include <fmt/ranges.h>
 
 #include "inferx/common/datatype.h"
 
@@ -73,8 +72,7 @@ class RankedTensorValue : public Value {
   auto GetByteSize() const { return GetSize() * inferx::GetByteSize(dtype_); }
 
   std::string ToString() const override {
-    return absl::StrFormat("%s %sx%s", GetName(), absl::StrJoin(shape_, "x"),
-                           inferx::ToString(dtype_));
+    return fmt::format("{} {}x{}", GetName(), shape_, inferx::ToString(dtype_));
   }
 
  private:

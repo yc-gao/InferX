@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "absl/strings/str_format.h"
+#include <fmt/base.h>
 
 namespace inferx {
 
@@ -64,8 +64,8 @@ Status MakeStatus(StatusCode code, T &&msg) {
 
 template <typename T, typename... Args>
 Status MakeStatus(StatusCode code, T &&msg, Args &&...args) {
-  return Status(
-      code, absl::StrFormat(std::forward<T>(msg), std::forward<Args>(args)...));
+  return Status(code,
+                fmt::format(std::forward<T>(msg), std::forward<Args>(args)...));
 }
 
 }  // namespace inferx

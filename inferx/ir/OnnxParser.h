@@ -60,8 +60,9 @@ class OnnxParser : public GraphPass {
         return MakeStatus(
             StatusCode::kUnimplemented,
             "OnnxParser parse attr failed, unsupport attr type. "
-            "op name: '%s', op type: '%s', attr name: '%s', type: %d",
-            op->GetName(), op->GetType(), attr.name(), attr.type());
+            "op name: '{}', op type: '{}', attr name: '{}', type: {}",
+            op->GetName(), op->GetType(), attr.name(),
+            static_cast<int>(attr.type()));
     }
     return MakeStatus();
   }
@@ -164,7 +165,7 @@ class OnnxParser : public GraphPass {
       std::ifstream ifs(onnx_file);
       if (!model_pb.ParseFromIstream(&ifs)) {
         return MakeStatus(StatusCode::kUnknown,
-                          "OnnxParser parse onnx failed, proto file %s",
+                          "OnnxParser parse onnx failed, proto file {}",
                           onnx_file);
       }
     }

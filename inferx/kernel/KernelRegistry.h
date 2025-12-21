@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <unordered_map>
 
-#include "absl/strings/str_format.h"
+#include <fmt/base.h>
 
 #include "inferx/common/Status.h"
 #include "inferx/ir/Graph.h"
@@ -44,9 +44,9 @@ class KernelRegistry : public inferx::ir::GraphPass {
   void AddKernelRegister(std::string op_type) {
     static KernelRegisterImpl<T> kernel_register;
     if (!register_mapping_.emplace(op_type, &kernel_register).second) {
-      throw std::runtime_error(absl::StrFormat(
-          "KernelRegister add register failed, optype: %s, cls: %s", op_type,
-          typeid(T).name()));
+      throw std::runtime_error(
+          fmt::format("KernelRegister add register failed, optype: {}, cls: {}",
+                      op_type, typeid(T).name()));
     }
   }
 

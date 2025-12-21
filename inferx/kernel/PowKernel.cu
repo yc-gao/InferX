@@ -33,7 +33,7 @@ class PowKernel : public KernelOperation {
                         y->GetBuf<__half>(), y->GetSize());
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
-                        "%s execute failed, unsupported dtype %d", "PowKernel",
+                        "{} execute failed, unsupported dtype {}", "PowKernel",
                         static_cast<int>(y->GetDtype()));
     }
     return MakeStatus();

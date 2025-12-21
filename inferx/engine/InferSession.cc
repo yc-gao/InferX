@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include <fmt/base.h>
 #include <boost/range/adaptor/filtered.hpp>
 #include <boost/range/adaptor/transformed.hpp>
 #include <gsl/util>
@@ -20,17 +21,17 @@
   do {                                                     \
     auto status = expr;                                    \
     if (status != cudaSuccess) {                           \
-      return MakeStatus(StatusCode::kInternal, msg ", %s", \
+      return MakeStatus(StatusCode::kInternal, msg ", {}", \
                         cudaGetErrorString(status));       \
     }                                                      \
   } while (0)
 
-#define CUDA_CHECK_THROW(expr, msg, excep)                                  \
-  do {                                                                      \
-    auto status = expr;                                                     \
-    if (status != cudaSuccess) {                                            \
-      throw excep(absl::StrFormat(msg ", %s", cudaGetErrorString(status))); \
-    }                                                                       \
+#define CUDA_CHECK_THROW(expr, msg, excep)                              \
+  do {                                                                  \
+    auto status = expr;                                                 \
+    if (status != cudaSuccess) {                                        \
+      throw excep(fmt::format(msg ", {}", cudaGetErrorString(status))); \
+    }                                                                   \
   } while (0)
 
 namespace inferx {

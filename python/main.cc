@@ -2,8 +2,8 @@
 #include <memory>
 #include <string>
 
-#include <absl/strings/str_format.h>
 #include <cuda_runtime.h>
+#include <fmt/base.h>
 #include <pybind11/pybind11.h>
 
 #include "inferx/common/Status.h"
@@ -25,8 +25,8 @@ class InferSession {
                        reinterpret_cast<void const*>(buf.cast<std::uint64_t>()),
                        val->GetByteSize(), cudaMemcpyDeviceToDevice);
         status != cudaSuccess) {
-      throw std::runtime_error(absl::StrFormat(
-          "InferSession set value failed, %s", cudaGetErrorString(status))
+      throw std::runtime_error(fmt::format("InferSession set value failed, {}",
+                                           cudaGetErrorString(status))
 
       );
     }
@@ -38,8 +38,8 @@ class InferSession {
             reinterpret_cast<void*>(buf.cast<std::uint64_t>()), val->GetBuf(),
             val->GetByteSize(), cudaMemcpyDeviceToDevice);
         status != cudaSuccess) {
-      throw std::runtime_error(absl::StrFormat(
-          "InferSession fetch value failed, %s", cudaGetErrorString(status))
+      throw std::runtime_error(fmt::format(
+          "InferSession fetch value failed, {}", cudaGetErrorString(status))
 
       );
     }

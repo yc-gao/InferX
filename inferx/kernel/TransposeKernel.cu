@@ -29,7 +29,7 @@ class TransposeKernel : public KernelOperation {
                                  y->GetBuf<float>(), x->GetShape(), perm_)) {
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "%s execute failed, can't find available kernel. op: '%s'",
+            "{} execute failed, can't find available kernel. op: '{}'",
             "TransposeKernel", GetName());
       }
     } else if (y->GetDtype() == DataType::FLOAT16) {
@@ -37,7 +37,7 @@ class TransposeKernel : public KernelOperation {
                                  y->GetBuf<__half>(), x->GetShape(), perm_)) {
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "%s execute failed, can't find available kernel. op: '%s'",
+            "{} execute failed, can't find available kernel. op: '{}'",
             "TransposeKernel", GetName());
       }
     } else if (y->GetDtype() == DataType::INT32) {
@@ -45,12 +45,12 @@ class TransposeKernel : public KernelOperation {
                                  x->GetShape(), perm_)) {
         return MakeStatus(
             StatusCode::kUnimplemented,
-            "%s execute failed, can't find available kernel. op: '%s'",
+            "{} execute failed, can't find available kernel. op: '{}'",
             "TransposeKernel", GetName());
       }
     } else {
       return MakeStatus(StatusCode::kUnimplemented,
-                        "%s execute failed, unsupported datatype %d",
+                        "{} execute failed, unsupported datatype {}",
                         "TransposeKernel", static_cast<int>(y->GetDtype()));
     }
 

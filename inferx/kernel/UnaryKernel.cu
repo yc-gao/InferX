@@ -27,7 +27,7 @@
                           y->GetBuf<__half>(), y->GetSize());              \
       } else {                                                             \
         return MakeStatus(StatusCode::kUnimplemented,                      \
-                          "%s execute failed, unsupported dtype %d", #cls, \
+                          "{} execute failed, unsupported dtype {}", #cls, \
                           static_cast<int>(y->GetDtype()));                \
       }                                                                    \
       return MakeStatus();                                                 \
