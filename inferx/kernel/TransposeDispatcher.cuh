@@ -83,19 +83,21 @@ struct MatrixTransposeDispatcher {
       auto tensor_smem = cute::make_tensor(
           cute::make_smem_ptr(
               reinterpret_cast<typename TensorSrc::value_type*>(smem)),
-          cute::make_layout(block_tensor_x.shape(), cute::LayoutRight{}));
+          cute::composition(
+              cute::Swizzle<5, 0>{},
+              cute::make_layout(block_tensor_x.shape(), cute::LayoutRight{})));
       auto thread_tensor_smem =
           cute::local_partition(tensor_smem, thread_layout,
                                 threadIdx.x);  // thread tile: (1, 32)
+
+      auto tensor_tmp = cute::make_tensor_like(thread_tensor_x);
       if (cute::reduce(thread_tensor_x_mask, true,
                        [](auto a, auto b) { return a && b; })) {
-        cute::copy(thread_tensor_x, thread_tensor_smem);
+        cute::copy(thread_tensor_x, tensor_tmp);
       } else {
-        cute::copy_if(thread_tensor_x_mask, thread_tensor_x,
-                      thread_tensor_smem);
+        cute::copy_if(thread_tensor_x_mask, thread_tensor_x, tensor_tmp);
       }
-      cute::cp_async_fence();
-      cute::cp_async_wait<0>();
+      cute::copy(tensor_tmp, thread_tensor_smem);
       __syncthreads();
     }
     {
@@ -116,16 +118,19 @@ struct MatrixTransposeDispatcher {
       auto tensor_smem = cute::make_tensor(
           cute::make_smem_ptr(
               reinterpret_cast<typename TensorSrc::value_type*>(smem)),
-          cute::make_layout(block_tensor_y.shape()));
+          cute::composition(cute::Swizzle<5, 0>{},
+                            cute::make_layout(block_tensor_y.shape())));
       auto thread_tensor_smem =
           cute::local_partition(tensor_smem, thread_layout,
                                 threadIdx.x);  // thread tile: (1, 32)
+
+      auto tensor_tmp = cute::make_tensor_like(thread_tensor_smem);
+      cute::copy(thread_tensor_smem, tensor_tmp);
       if (cute::reduce(thread_tensor_y_mask, true,
                        [](auto a, auto b) { return a && b; })) {
-        cute::copy(thread_tensor_smem, thread_tensor_y);
+        cute::copy(tensor_tmp, thread_tensor_y);
       } else {
-        cute::copy_if(thread_tensor_y_mask, thread_tensor_smem,
-                      thread_tensor_y);
+        cute::copy_if(thread_tensor_y_mask, tensor_tmp, thread_tensor_y);
       }
     }
   }
