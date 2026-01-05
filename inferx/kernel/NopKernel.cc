@@ -19,7 +19,6 @@ DECLARE_KERNEL(NopKernel)
 _DECLARE_KERNEL(NopKernel, "Gather")
 _DECLARE_KERNEL(NopKernel, "Concat")
 _DECLARE_KERNEL(NopKernel, "Slice")
-_DECLARE_KERNEL(NopKernel, "Where")
 
 }  // namespace kernel
 }  // namespace inferx
