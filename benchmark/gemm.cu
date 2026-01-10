@@ -23,8 +23,7 @@ struct NativeGemm {
     auto c_tensor =
         cute::make_tensor(cute::make_gmem_ptr(c_buf), cute::make_shape(m, n),
                           cute::make_stride(n, cute::Int<1>{}));
-    auto cta_tiler =
-        cute::make_shape(cute::Int<128>{}, cute::Int<128>{}, cute::Int<8>{});
+    auto cta_tiler = cute::make_shape(cute::Int<128>{}, cute::Int<128>{}, k);
     auto thread_tiler =
         cute::make_shape(cute::Int<16>{}, cute::Int<16>{}, cute::Int<8>{});
     auto thread_shape = cute::transform(cta_tiler, thread_tiler,
