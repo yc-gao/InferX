@@ -30,6 +30,15 @@ class device_vector {
     }
     ptr_.reset(ptr);
   }
+  device_vector(const std::vector<T>& buf) : device_vector(buf.size()) {
+    From(buf);
+  }
+  device_vector& operator==(const std::vector<T>& buf) {
+    device_vector tmp = buf;
+    using std::swap;
+    swap(*this, tmp);
+    return *this;
+  }
 
   size_type size() const { return len_; }
 
