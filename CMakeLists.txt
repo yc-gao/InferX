@@ -3,10 +3,6 @@ project(inferx
     VERSION 0.0.1
     LANGUAGES C CXX CUDA)
 
-set(INFERX_ENABLE_BENCHMARK ON CACHE BOOL "Enable InferX benchmark")
-set(INFERX_ENABLE_TOOLS ON CACHE BOOL "Enable InferX Tools")
-set(INFERX_ENABLE_PYTHON ON CACHE BOOL "Enable python interface")
-
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -31,14 +27,17 @@ find_package(Boost REQUIRED CONFIG)
 add_subdirectory(3rdparty)
 add_subdirectory(inferx)
 
+set(INFERX_ENABLE_TOOLS ON CACHE BOOL "Enable InferX Tools")
 if(INFERX_ENABLE_TOOLS)
     add_subdirectory(tools)
 endif()
 
+set(INFERX_ENABLE_BENCHMARK ON CACHE BOOL "Enable InferX benchmark")
 if(INFERX_ENABLE_BENCHMARK)
     add_subdirectory(benchmark)
 endif()
 
+set(INFERX_ENABLE_PYTHON ON CACHE BOOL "Enable python interface")
 if(INFERX_ENABLE_PYTHON)
     file(GLOB_RECURSE PYTHON_SRCS
         python/*.cc
